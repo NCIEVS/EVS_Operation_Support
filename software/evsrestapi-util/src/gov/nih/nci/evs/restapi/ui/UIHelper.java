@@ -1,4 +1,4 @@
-import gov.nih.nci.evs.restapi.appl.*;
+package gov.nih.nci.evs.restapi.appl.*;
 import gov.nih.nci.evs.restapi.ui.*;
 import gov.nih.nci.evs.restapi.util.*;
 import gov.nih.nci.evs.restapi.config.*;
