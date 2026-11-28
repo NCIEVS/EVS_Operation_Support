@@ -454,6 +454,10 @@ public class UIHelperPlus {
 		String[] options = null;
 		int btngroup_count = 0;
 		String btngroup_i = null;
+		int scrollpane_count = 0;
+		String scrollpaneId = null;
+		int tp_count = 0;
+		String tpId = null;
 
 		Vector v = Utils.readFile(DESIGN_FILE);
 		for (int i=1; i<v.size(); i++) {
@@ -510,7 +514,17 @@ public class UIHelperPlus {
 					options[j] = (String) u3.elementAt(j);
 				}
 				printRadioButtonGroup(out, btngroup_count, options);
+
+			} else if (component.compareTo("JScrollPane") == 0) {
+				scrollpane_count++;
+				scrollpaneId = "scrollpan_" + scrollpane_count;
+				tp_count++;
+				tpId = "tp_" + tp_count;
+				out.println("        JTextPane " + tpId + " = new JTextPane();");
+				out.println("        " + tpId + ".setPreferredSize(new Dimension(600, 400));");
+				out.println("        JScrollPane " + scrollpaneId + " = SwingComponents.createJScrollPane(" + tpId + ", 12, Color.BLUE);");
 			}
+
 		}
 
 		labelCount = 0;
@@ -549,6 +563,10 @@ public class UIHelperPlus {
 			} else if (component.compareTo("ButtonGroup") == 0) {
 				btngroup_count++;
 				String panelLabel = "btnGroupPanel" + btngroup_count;
+				out.println("        panel.add(" + panelLabel + ", gbc);");
+			} else if (component.compareTo("JScrollPane") == 0) {
+				scrollpane_count++;
+				String panelLabel = "scrollpan_" + scrollpane_count;
 				out.println("        panel.add(" + panelLabel + ", gbc);");
 			}
 		}
