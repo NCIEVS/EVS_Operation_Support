@@ -420,6 +420,47 @@ public class SwingComponents {
 	    return scrollPane;
 	}
 
+    /**
+     * Appends a line of text to the JTextPane.
+     * Handles newline insertion and scrolls to the bottom.
+     */
+    public static void appendLine(JTextPane textPane, String line) {
+        StyledDocument doc = textPane.getStyledDocument();
+        try {
+            // Ensure newline if there is already content
+            if (doc.getLength() > 0) {
+                doc.insertString(doc.getLength(), "\n", null);
+            }
+            doc.insertString(doc.getLength(), line, null);
+
+            // Auto-scroll to bottom
+            textPane.setCaretPosition(doc.getLength());
+        } catch (BadLocationException ex) {
+            ex.printStackTrace();
+        }
+    }
+
+    public static void appendLine(JTextPane textPane, String line, Color color) {
+        StyledDocument doc = textPane.getStyledDocument();
+        try {
+            SimpleAttributeSet boldRed = new SimpleAttributeSet();
+            StyleConstants.setBold(boldRed, true);
+            StyleConstants.setForeground(boldRed, color);
+            doc.setCharacterAttributes(100, 20, boldRed, true);
+
+            // Ensure newline if there is already content
+            if (doc.getLength() > 0) {
+                doc.insertString(doc.getLength(), "\n", null);
+            }
+            doc.insertString(doc.getLength(), line, null);
+
+            // Auto-scroll to bottom
+            textPane.setCaretPosition(doc.getLength());
+        } catch (BadLocationException ex) {
+            ex.printStackTrace();
+        }
+    }
+
     public static void main(String[] args) {
         JFrame frame = new JFrame("Tree");
         String root = args[0];
@@ -429,5 +470,4 @@ public class SwingComponents {
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         frame.setVisible(true);
     }
-
 }
