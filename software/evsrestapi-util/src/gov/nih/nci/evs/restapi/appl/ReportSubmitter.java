@@ -165,7 +165,7 @@ public class ReportSubmitter {
 
 		} else if (report.compareTo("Linguistic Analysis") == 0) { //NLM work
 			long ms = System.currentTimeMillis();
-			LinguisticAnalyzer.run();
+			new LinguisticAnalyzer(ConfigurationController.reportGenerationDirectory).run();
 			System.out.println("Total run time (ms): " + (System.currentTimeMillis() - ms));
 			System.out.println("Reports " + report + " generated.");
 

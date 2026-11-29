@@ -65,11 +65,49 @@ import java.nio.charset.Charset;
 public class LinguisticAnalyzer {
     static HashSet retiredConcepts = new HashSet();
     static String CONCEPT_STATUS_FILE = "P310.txt";
+    String rootDir = null;
+    HashSet definedClasses = null;
+    public static String FALSE_ALARM_FILE = "false_alarm.txt";
+    static String NEOPLASM_BRANCH_ROOT = "C3262";
 
-	public static void extractProperties(String prop_code) {
+    public LinguisticAnalyzer() {
+		this.rootDir = ConfigurationController.reportGenerationDirectory;
+	}
+
+
+    public LinguisticAnalyzer(String rootDir) {
+		if (rootDir == null) {
+			this.rootDir = ConfigurationController.reportGenerationDirectory;
+		} else {
+			this.rootDir = rootDir;
+		}
+	}
+
+	public boolean isDefined(String code) {
+		return definedClasses.contains(code);
+	}
+
+	public void extractDefinedClasses() {
 		long ms = System.currentTimeMillis();
-		String reportGenerationDirectory = ConfigurationController.reportGenerationDirectory;
-		String owlfile = reportGenerationDirectory + File.separator + ConfigurationController.owlfile;
+		String owlfile = rootDir + File.separator + ConfigurationController.owlfile;
+		System.out.println(owlfile);
+		OWLScanner scanner = new OWLScanner(owlfile);
+		Vector w = scanner.extractEquivalenceClasses();
+		definedClasses = new HashSet();
+		for (int i=0; i<w.size(); i++) {
+			String line = (String) w.elementAt(i);
+			Vector u = StringUtils.parseData(line, '|');
+			definedClasses.add((String) u.elementAt(0));
+		}
+		String outputfile = "defind.txt";
+		Utils.saveToFile(outputfile, w);
+		System.out.println(outputfile + " generated.");
+		System.out.println("Total run time (ms): " + (System.currentTimeMillis() - ms));
+	}
+
+	public void extractProperties(String prop_code) {
+		long ms = System.currentTimeMillis();
+		String owlfile = rootDir + File.separator + ConfigurationController.owlfile;
 		System.out.println(owlfile);
 		OWLScanner scanner = new OWLScanner(owlfile);
 		Vector w = scanner.extractProperties(scanner.get_owl_vec(), prop_code);
@@ -79,7 +117,7 @@ public class LinguisticAnalyzer {
 		System.out.println("Total run time (ms): " + (System.currentTimeMillis() - ms));
 	}
 
-    public static HashMap createterm2CodesMap(Vector v) {
+    public HashMap createterm2CodesMap(Vector v) {
 		HashMap hmap = new HashMap();
         for (int i=0; i<v.size(); i++) {
 			String line = (String) v.elementAt(i);
@@ -102,7 +140,7 @@ public class LinguisticAnalyzer {
 	}
 
 	//C106221|P90|VTCN1|P383$SY|P384$NCI
-    public static HashMap createCode2TermMap(Vector v) {
+    public HashMap createCode2TermMap(Vector v) {
 		HashMap hmap = new HashMap();
         for (int i=0; i<v.size(); i++) {
 			String line = (String) v.elementAt(i);
@@ -118,7 +156,7 @@ public class LinguisticAnalyzer {
 	}
 
 
-    public static boolean containsAll(Vector v1, Vector v2) {
+    public boolean containsAll(Vector v1, Vector v2) {
 		for (int i=0; i<v2.size(); i++) {
 			String t = (String) v2.elementAt(i);
 			if (!v1.contains(t)) {
@@ -128,11 +166,11 @@ public class LinguisticAnalyzer {
 		return true;
 	}
 
-	public static boolean is_retired(String code) {
+	public boolean is_retired(String code) {
 		return retiredConcepts.contains(code);
 	}
 
-    public static HashSet createRetiredConceptSet() {
+    public HashSet createRetiredConceptSet() {
 		HashSet hset = new HashSet();
 		File file = new File(CONCEPT_STATUS_FILE);
 		if (!file.exists()) {
@@ -153,32 +191,32 @@ public class LinguisticAnalyzer {
 		return hset;
 	}
 
-	public static Vector searchForCancerTypes() {
-		String downloadDirectory = ConfigurationController.downloadDirectory;
+	public Vector searchForCancerTypes() {
+		System.out.println("rootDir: " + rootDir);
 		String hierfile = ConfigurationController.hierfile;
 		String axiomfile = ConfigurationController.axiomfile;
 		String rolefile = ConfigurationController.rolefile;
 
-		System.out.println(downloadDirectory + File.separator + hierfile);
-        File f = new File(downloadDirectory + File.separator + hierfile);
+		System.out.println(rootDir + File.separator + hierfile);
+        File f = new File(rootDir + File.separator + hierfile);
 		System.out.println(hierfile + " exists? " + f.exists());
 
-        System.out.println(downloadDirectory + File.separator + axiomfile);
-        f = new File(downloadDirectory + File.separator + axiomfile);
+        System.out.println(rootDir + File.separator + axiomfile);
+        f = new File(rootDir + File.separator + axiomfile);
 		System.out.println(axiomfile + " exists? " + f.exists());
 
-        System.out.println(downloadDirectory + File.separator + rolefile);
-        f = new File(downloadDirectory + File.separator + rolefile);
+        System.out.println(rootDir + File.separator + rolefile);
+        f = new File(rootDir + File.separator + rolefile);
 		System.out.println(rolefile + " exists? " + f.exists());
 
 		HierarchyHelper hh = null;
-		Vector v = Utils.readFile(downloadDirectory + File.separator + hierfile);
+		Vector v = Utils.readFile(rootDir + File.separator + hierfile);
 		System.out.println(v.size());
 		hh = new HierarchyHelper(v);
         System.out.println("HierarchyHelper instantiated.");
 
 		v = new Vector();
-        String code = "C3262";
+        String code = NEOPLASM_BRANCH_ROOT;
         Vector neoplasm_branch_v3 = null;
         String filename = "v3_" + code + ".txt";
         File file = new File(filename);
@@ -188,7 +226,7 @@ public class LinguisticAnalyzer {
 		} else {
             neoplasm_branch_v3 = Utils.readFile(filename);
 		}
-		Vector w = Utils.readFile(downloadDirectory + File.separator + axiomfile);
+		Vector w = Utils.readFile(rootDir + File.separator + axiomfile);
 		HashMap code2TermMap = createCode2TermMap(w);
 		for (int i=0; i<neoplasm_branch_v3.size(); i++) {
 			String c = (String) neoplasm_branch_v3.elementAt(i);
@@ -202,28 +240,28 @@ public class LinguisticAnalyzer {
 	}
 
 
-	public static void run(Vector terms) {
-		String downloadDirectory = ConfigurationController.reportGenerationDirectory;
+	public void run(Vector terms) {
 		String hierfile = ConfigurationController.hierfile;
 		String axiomfile = ConfigurationController.axiomfile;
 		String rolefile = ConfigurationController.rolefile;
 
-		System.out.println(downloadDirectory + File.separator + hierfile);
-        File f = new File(downloadDirectory + File.separator + hierfile);
+		System.out.println(rootDir + File.separator + hierfile);
+        File f = new File(rootDir + File.separator + hierfile);
 		System.out.println(hierfile + " exists? " + f.exists());
 
-        System.out.println(downloadDirectory + File.separator + axiomfile);
-        f = new File(downloadDirectory + File.separator + axiomfile);
+        System.out.println(rootDir + File.separator + axiomfile);
+        f = new File(rootDir + File.separator + axiomfile);
 		System.out.println(axiomfile + " exists? " + f.exists());
 
-        System.out.println(downloadDirectory + File.separator + rolefile);
-        f = new File(downloadDirectory + File.separator + rolefile);
+        System.out.println(rootDir + File.separator + rolefile);
+        f = new File(rootDir + File.separator + rolefile);
 		System.out.println(rolefile + " exists? " + f.exists());
 
         retiredConcepts = createRetiredConceptSet();
+        extractDefinedClasses();
 
 		HierarchyHelper hh = null;
-		Vector v = Utils.readFile(downloadDirectory + File.separator + hierfile);
+		Vector v = Utils.readFile(rootDir + File.separator + hierfile);
 		System.out.println(v.size());
 		hh = new HierarchyHelper(v);
         System.out.println("HierarchyHelper instantiated.");
@@ -239,7 +277,7 @@ public class LinguisticAnalyzer {
             neoplasm_branch_v3 = Utils.readFile(filename);
 		}
 
-        Vector w = Utils.readFile(downloadDirectory + File.separator + axiomfile);
+        Vector w = Utils.readFile(rootDir + File.separator + axiomfile);
         HashMap term2CodeMap = createterm2CodesMap(w);
         HashMap code2TermMap = createCode2TermMap(w);
 
@@ -267,9 +305,10 @@ public class LinguisticAnalyzer {
 							if (containsAll(u2, u1)) {
 								if (!subs.contains(c) && !is_retired(c)) {
 									//check if the concept is primitive
-									boolean isDefined = PrimitiveConceptUtils.isDefined(c);
+									//boolean isDefined = PrimitiveConceptUtils.isDefined(c);
+									boolean isDefined = isDefined(c);
 									if (isDefined) {
-										System.out.println("\tWARNING: " + s + " (" + c + ")" + " is NOT a subconcept of " + label + " (" + code + ")" );
+										//System.out.println("\tWARNING: " + s + " (" + c + ")" + " is NOT a subconcept of " + label + " (" + code + ")" );
 										warning_vec.add(s + " (" + c + ")" + " is NOT a subconcept of " + label + " (" + code + ")");
 									} else {
 										primitive_vec.add(label + " (" + c + ")");
@@ -286,24 +325,26 @@ public class LinguisticAnalyzer {
 		Utils.saveToFile("primitive_" + StringUtils.getToday() + ".txt", primitive_vec);
 	}
 
-	public static void run() {
-		long ms = System.currentTimeMillis();
+	public void generateCancerTypes() {
 		String filename = "cancer_types.txt";
         File file = new File(filename);
         Vector v = null;
         if (!file.exists()) {
-			System.out.println("cancer_types.txt NOT FOUND.");
 			v = searchForCancerTypes();
 			Utils.saveToFile("cancer_types.txt", v);
-		} else {
-            v = Utils.readFile(filename);
 		}
+	}
+
+	public void run() {
+		long ms = System.currentTimeMillis();
+		generateCancerTypes();
+        Vector v = Utils.readFile("cancer_types.txt");
 		run(v);
 		System.out.println("Total run time (ms): " + (System.currentTimeMillis() - ms));
 	}
 
-	public static void main(String[] args) {
-		run();
+	public void main(String[] args) {
+		new LinguisticAnalyzer().run();
 	}
 }
 

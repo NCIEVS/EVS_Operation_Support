@@ -153,6 +153,31 @@ public class SwingComponents {
 		return scrollPane;
 	}
 
+	public static JButton createFileChooserButton(String title, JTextField tf1, boolean directoryOnly) {
+        JButton btn = new JButton("Browse");
+        btn.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent e) {
+				String s = e.getActionCommand();
+				if (s.equals("Browse")) {
+					JFileChooser fileChooser = new JFileChooser();
+					fileChooser.setDialogTitle(title);
+					File defaultDirectory = new File(System.getProperty("user.dir"));
+					fileChooser.setCurrentDirectory(defaultDirectory);
+					if (directoryOnly) {
+						fileChooser.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
+					}
+					int userSelection = fileChooser.showOpenDialog(null);
+					if (userSelection == JFileChooser.APPROVE_OPTION) {
+						File fileToOpen = fileChooser.getSelectedFile();
+						String inputfile = fileToOpen.getAbsolutePath();
+						tf1.setText(inputfile);
+					}
+				}
+			}
+        });
+        return btn;
+	}
+
 	public static JButton createFileChooserButton(String title, Vector extensionFilters, JTextField tf1) {
         JButton btn1 = new JButton("Browse");
         btn1.addActionListener(new ActionListener() {

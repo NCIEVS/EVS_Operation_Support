@@ -103,6 +103,10 @@ public class UIHelper {
 					tfId = "tf_" + tf_count;
 					out.println("        JTextField " + tfId + " = new JTextField();");
 					out.println("        " + tfId + ".setPreferredSize(new Dimension(600, 30));");
+					if (u2.size() == 2) {
+						String s2 = (String) u2.elementAt(1);
+		                out.println("        " + tfId + ".setText(" + "\"" + s2 + "\");");
+					}
 					out.println("        gbc.gridx = " + x + ";");
 					out.println("        gbc.gridy = " + y + ";");
 					out.println("        gbc.insets = new Insets(3, 3, 3, 3);");

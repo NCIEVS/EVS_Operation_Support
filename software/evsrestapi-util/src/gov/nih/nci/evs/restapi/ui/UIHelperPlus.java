@@ -478,6 +478,10 @@ public class UIHelperPlus {
 				jtCount++;
 				out.println("        JTextField tf" + jtCount + " = new JTextField();");
 				out.println("        tf" + jtCount + ".setPreferredSize(new Dimension(600, 30));");
+				if (u2.size() == 2) {
+					String s2 = (String) u2.elementAt(1);
+					out.println("        tf" + jtCount + ".setText(" + "\"" + s2 + "\");");
+				}
 			} else if (component.compareTo("JButton") == 0) {
 				btnLabel = (String) u2.elementAt(1);
 				btnCount++;
