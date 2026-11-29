@@ -510,6 +510,22 @@ public class SwingComponents {
         return btn;
 	}
 
+	public static JScrollPane createTableScrollPane(String[] columnNames, String[][] data) {
+		JTable table = new JTable(data, columnNames);
+		JScrollPane scrollPane = new JScrollPane(table);
+        return scrollPane;
+	}
+
+	public static JScrollPane createTableScrollPane(String filename, boolean heading) {
+		String[] columnNames = JTableMaker.getColumnNames(filename, heading);
+		String[][] data = JTableMaker.loadTableData(filename, heading);
+		JTable table = new JTable(data, columnNames);
+		//Container contentPane = getContentPane();
+		JScrollPane scrollPane = new JScrollPane(table);
+        //contentPane.add(scrollPane, "Center");
+        return scrollPane;
+	}
+
     public static void main(String[] args) {
         JFrame frame = new JFrame("Tree");
         String root = args[0];

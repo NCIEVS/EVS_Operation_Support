@@ -47,6 +47,7 @@ public class UIHelper {
 		int checkbox_count = 0;
 		int btn_count = 0;
 		int buttonpanel_count = 0;
+		int table_count = 0;
 
 		String labelId = null;
 		String tfId = null;
@@ -129,6 +130,18 @@ public class UIHelper {
                     out.println("        JTextPane " + tpId + " = new JTextPane();");
                     out.println("        " + tpId + ".setPreferredSize(new Dimension(600, 400));");
                     out.println("        JScrollPane " + scrollpaneId + " = SwingComponents.createJScrollPane(" + tpId + ", 12, Color.BLUE);");
+					out.println("        gbc.gridx = " + x + ";");
+					out.println("        gbc.gridy = " + y + ";");
+					out.println("        gbc.insets = new Insets(3, 3, 3, 3);");
+					out.println("        panel.add(" + scrollpaneId + ", gbc);");
+
+				} else if (s.compareTo("JTable") == 0) {
+					scrollpane_count++;
+					scrollpaneId = "scrollpan_" + scrollpane_count;
+					table_count++;
+					String filename = "table_data_" + table_count + ".txt";
+					boolean heading = true;
+					out.println("        JScrollPane " + scrollpaneId + " = SwingComponents.createTableScrollPane(\"" + filename + "\", " + heading + ");");
 					out.println("        gbc.gridx = " + x + ";");
 					out.println("        gbc.gridy = " + y + ";");
 					out.println("        gbc.insets = new Insets(3, 3, 3, 3);");
