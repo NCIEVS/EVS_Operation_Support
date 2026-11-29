@@ -461,6 +461,30 @@ public class SwingComponents {
         }
     }
 
+    public static JButton createSaveButton(JTextPane tp, JLabel label) {
+		JButton btn = new JButton("Save");
+		btn.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent e) {
+				String s = e.getActionCommand();
+				if (s.equals("Save")) {
+					JFileChooser chooser = new JFileChooser();
+					int result = chooser.showOpenDialog(null);
+					if (result == JFileChooser.APPROVE_OPTION) {
+						File selected = chooser.getSelectedFile();
+						Vector w = new Vector();
+						String text = tp.getText();
+						w.add(text);
+						Utils.saveToFile(selected.getAbsolutePath(), w);
+						if (label != null) {
+							label.setText("Content saved as " + selected.getAbsolutePath());
+						}
+					}
+				}
+			}
+        });
+        return btn;
+	}
+
     public static void main(String[] args) {
         JFrame frame = new JFrame("Tree");
         String root = args[0];
