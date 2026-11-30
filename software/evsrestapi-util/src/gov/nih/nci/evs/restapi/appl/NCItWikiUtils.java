@@ -291,7 +291,7 @@ public class NCItWikiUtils {
 		//ApachePoiPieChartCS.generatePieChart(version);
 		//ApachePoiBarChart.generateBarChart(version);
 
-		ApachePoiPieChartCSByOWL.generatePieChart(version);
+		new ApachePoiPieChartCSByOWL().generatePieChart();
 
 	}
 
@@ -307,11 +307,11 @@ public class NCItWikiUtils {
         Vector w = ncitWikiUtils.getContributingSource(namedGraph);
         w = ncitWikiUtils.removeRetired(w);
         Utils.saveToFile("cs_data.txt", w);
-        String version = ncitWikiUtils.getVersion();
-		System.out.println("NCIt version: " + version);
+        //String version = ncitWikiUtils.getVersion();
+		//System.out.println("NCIt version: " + version);
 		//ApachePoiPieChartCS.generatePieChart(version);
 		//ApachePoiBarChart.generateBarChart(version);
-		ApachePoiPieChartCSByOWL.generatePieChart(version);
+		new ApachePoiPieChartCSByOWL().generatePieChart();
 	}
 
 /*

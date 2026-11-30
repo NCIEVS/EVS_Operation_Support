@@ -80,21 +80,41 @@ import org.openxmlformats.schemas.drawingml.x2006.chart.CTBoolean;
  *
  */
 public class ApachePoiPieChartCSByOWL {
-    static String NCIT_OWL = ConfigurationController.reportGenerationDirectory + File.separator + ConfigurationController.owlfile; //"ThesaurusInferred_forTS.owl";
-	static String PARENT_CHILD_FILE = ConfigurationController.reportGenerationDirectory + File.separator + ConfigurationController.hierfile; // "parent_child.txt";
-	static String RESTRICTION_FILE = ConfigurationController.reportGenerationDirectory + File.separator + ConfigurationController.rolefile; //"roles.txt";
-	static OWLScanner scanner = null;
-	static HierarchyHelper hh = null;
-	static HashSet retired_concepts = null;
-	static HashMap code2LabelMap = new HashMap();
-	static HashMap contributingSourceMap = new HashMap();
-	static Vector cs_data_vec = null;
-	public static String ncit_version = null;
-	static String EXCEL_FILENAME = "NCIT_Concept_Stats_By_Contributing_Source.xlsx";
-	static {
+    String NCIT_OWL = null;//ConfigurationController.reportGenerationDirectory + File.separator + ConfigurationController.owlfile; //"ThesaurusInferred_forTS.owl";
+	String PARENT_CHILD_FILE = null;//ConfigurationController.reportGenerationDirectory + File.separator + ConfigurationController.hierfile; // "parent_child.txt";
+	String RESTRICTION_FILE = null;//ConfigurationController.reportGenerationDirectory + File.separator + ConfigurationController.rolefile; //"roles.txt";
+	String AXIOM_FILE = null;//ConfigurationController.reportGenerationDirectory + File.separator + ConfigurationController.axiomfile;
+	OWLScanner scanner = null;
+	HashSet retired_concepts = null;
+	HashMap code2LabelMap = new HashMap();
+	HashMap contributingSourceMap = new HashMap();
+	Vector cs_data_vec = null;
+	String ncit_version = null;
+	public static String EXCEL_FILENAME = "NCIT_Concept_Stats_By_Contributing_Source.xlsx";
+	String dataDir = null;
+
+	public ApachePoiPieChartCSByOWL() {
+		this.dataDir = ConfigurationController.reportGenerationDirectory;
+		initialize();
+	}
+
+	public ApachePoiPieChartCSByOWL(String dataDir) {
+		this.dataDir = dataDir;
+		initialize();
+	}
+
+	public void initialize() {
+		NCIT_OWL = dataDir + File.separator + ConfigurationController.owlfile; //"ThesaurusInferred_forTS.owl";
+		PARENT_CHILD_FILE = dataDir + File.separator + ConfigurationController.hierfile; // "parent_child.txt";
+		RESTRICTION_FILE = dataDir + File.separator + ConfigurationController.rolefile; //"roles.txt";
+		AXIOM_FILE = dataDir + File.separator + ConfigurationController.axiomfile;
+		scanner = null;
+		retired_concepts = null;
+		code2LabelMap = new HashMap();
+		contributingSourceMap = new HashMap();
+		cs_data_vec = null;
 		scanner = new OWLScanner(NCIT_OWL);
 		ncit_version = get_ncit_version();
-		//retired_concepts
 		retired_concepts = new HashSet();
 		String property_name = "Concept_Status";
 		String property_value = "Retired_Concept";
@@ -111,11 +131,23 @@ public class ApachePoiPieChartCSByOWL {
 		}
 		System.out.println("Number of retired concepts: " + retired_concepts.size());
 
-		hh = new HierarchyHelper(Utils.readFile(PARENT_CHILD_FILE));
+		w = Utils.readFile(PARENT_CHILD_FILE);
+		for (int i=0; i<w.size(); i++) {
+			String line = (String) w.elementAt(i);
+			Vector u = StringUtils.parseData(line, '|');
+			String code = (String) u.elementAt(1);
+			String label = (String) u.elementAt(0);
+			//label = HTMLDecoder.decode(label);
+			code2LabelMap.put(code, label);
+			code = (String) u.elementAt(3);
+			label = (String) u.elementAt(2);
+			//label = HTMLDecoder.decode(label);
+			code2LabelMap.put(code, label);
+		}
+		System.out.println("Number of concepts: " + code2LabelMap.keySet().size());
+
 		String prop_code = "P322"; //Contributing_Source
 		w = scanner.extractPropertyData(prop_code);
-		Utils.saveToFile("cs_data_0.txt", w);
-
 		for (int i=0; i<w.size(); i++) {
 			String line = (String) w.elementAt(i);
 			Vector u = StringUtils.parseData(line, '|');
@@ -132,31 +164,31 @@ public class ApachePoiPieChartCSByOWL {
 			}
 			contributingSourceMap.put(code, w1);
 		}
+		System.out.println("contributingSourceMap: " + contributingSourceMap.keySet().size());
 		cs_data_vec = createCSDataFile();
 		Utils.saveToFile("cs_data.txt", cs_data_vec);
 	}
 
 
 //1,1-Dimethylhydrazine|C1072|Contributing_Source|FDA
-    public static Vector createCSDataFile() {
+    public Vector createCSDataFile() {
 		Vector w = new Vector();
 		Iterator it = contributingSourceMap.keySet().iterator();
 		while (it.hasNext()) {
 			String code = (String) it.next();
-			//String label = (String) code2LabelMap.get(code);
-			String label = hh.getLabel(code);
+			String label = (String) code2LabelMap.get(code);
 			Vector w1 = (Vector) contributingSourceMap.get(code);
 			for (int j=0; j<w1.size(); j++) {
 				String cs = (String) w1.elementAt(j);
 				w.add(label + "|" + code + "|Contributing_Source|" + cs);
 			}
 		}
-		w = removeRetired(w);
+		w = removedRetired(w);
 		return new SortUtils().quickSort(w);
 	}
 
 //1,1-Dimethylhydrazine|C1072|Contributing_Source|FDA
-	public static Vector removeRetired(Vector w) {
+	public Vector removedRetired(Vector w) {
 		Vector v = new Vector();
 		for (int i=0; i<w.size(); i++) {
 			String line = (String) w.elementAt(i);
@@ -169,15 +201,14 @@ public class ApachePoiPieChartCSByOWL {
 		return v;
 	}
 
-	public static String get_ncit_version() {
+	public String get_ncit_version() {
 		ncit_version = scanner.extractVersion();
 		return ncit_version;
 	}
 
-	public static void generatePieChart(String version) {
-		System.out.println("version: " + version);
+	public void generatePieChart() {
+		System.out.println("version: " + ncit_version);
 		Vector w = cs_data_vec;
-
 		HashMap hmap = new HashMap();
 		HashMap concept_hmap = new HashMap();
 		HashMap concept_count_hmap = new HashMap();
@@ -209,13 +240,13 @@ public class ApachePoiPieChartCSByOWL {
 			count_vec.add(int_obj);
 		}
 		try {
-			pieChart(version, src_vec, count_vec);
+			pieChart(ncit_version, src_vec, count_vec);
 		} catch (Exception ex) {
 			ex.printStackTrace();
 		}
 	}
 
-	public static String formatVersion(String version) {
+	public String formatVersion(String version) {
 		String year = version.substring(0, 2);
 		String month = version.substring(3, 5);
 		year = "20" + year;
@@ -228,7 +259,7 @@ public class ApachePoiPieChartCSByOWL {
 		return s;
 	}
 
-	public static void pieChart(String version, Vector src_vec, Vector count_vec) throws FileNotFoundException, IOException {
+	public void pieChart(String version, Vector src_vec, Vector count_vec) throws FileNotFoundException, IOException {
 		String excelfile = EXCEL_FILENAME;
 		String month_year = formatVersion(version);
 		String chartTitle = "NCIt Concepts from various contributing sources (" + version + " " + month_year + ")";
@@ -242,12 +273,17 @@ public class ApachePoiPieChartCSByOWL {
 		}
 	}
 
-	public static void main(String[] args) {
+	public static void run(String dataDir) {
 		long ms = System.currentTimeMillis();
-		generatePieChart(ApachePoiPieChartCSByOWL.ncit_version);
+		new ApachePoiPieChartCSByOWL(dataDir).generatePieChart();
 	    long ms1 = System.currentTimeMillis();
 	    long timeElapsed = ms1 - ms;
 	    System.out.println("Total runtime " + timeElapsed + " (milli-seconds).");
+	}
+
+	public static void main(String[] args) {
+		String dataDir = ConfigurationController.reportGenerationDirectory;
+		run(dataDir);
 	}
 }
 

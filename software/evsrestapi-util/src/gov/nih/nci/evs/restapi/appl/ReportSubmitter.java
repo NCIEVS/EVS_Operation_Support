@@ -171,7 +171,7 @@ public class ReportSubmitter {
 
 		} else if (report.compareTo("3D Pie Chart") == 0) {
 			long ms = System.currentTimeMillis();
-			ApachePoiPieChartCSByOWL.generatePieChart(ApachePoiPieChartCSByOWL.ncit_version);
+			new ApachePoiPieChartCSByOWL().generatePieChart();
 			System.out.println("Total run time (ms): " + (System.currentTimeMillis() - ms));
 			System.out.println("Reports " + report + " generated.");
 

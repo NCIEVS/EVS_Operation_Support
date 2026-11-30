@@ -526,6 +526,33 @@ public class SwingComponents {
         return scrollPane;
 	}
 
+    public static JButton createDirectoryChosenButton(String title, JTextField tf) {
+        JButton btn = new JButton("Browse");
+        btn.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent e) {
+				String s = e.getActionCommand();
+				if (s.equals("Browse")) {
+					JFileChooser fileChooser = new JFileChooser();
+					fileChooser.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
+					fileChooser.setDialogTitle(title);
+					try {
+						File defaultDirectory = new File(System.getProperty("user.dir"));
+						fileChooser.setCurrentDirectory(defaultDirectory);
+					} catch (Exception ex) {
+
+					}
+					int userSelection = fileChooser.showOpenDialog(null);
+					if (userSelection == JFileChooser.APPROVE_OPTION) {
+						File fileToOpen = fileChooser.getSelectedFile();
+						String inputfile = fileToOpen.getAbsolutePath();
+						tf.setText(inputfile);
+					}
+				}
+			}
+        });
+        return btn;
+	}
+
     public static void main(String[] args) {
         JFrame frame = new JFrame("Tree");
         String root = args[0];
