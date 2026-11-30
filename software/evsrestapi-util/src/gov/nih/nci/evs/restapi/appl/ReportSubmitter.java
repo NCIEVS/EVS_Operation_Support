@@ -177,7 +177,7 @@ public class ReportSubmitter {
 
 		} else if (report.compareTo("Pediatric Subset Reports") == 0) {
 			long ms = System.currentTimeMillis();
-			new PediatricSubsetsGeneratorByOWL(NCIT_OWL).run();
+			new PediatricSubsetsGeneratorByOWL(ConfigurationController.reportGenerationDirectory).run();
 			System.out.println("Total run time (ms): " + (System.currentTimeMillis() - ms));
 			System.out.println("Reports " + report + " generated.");
 

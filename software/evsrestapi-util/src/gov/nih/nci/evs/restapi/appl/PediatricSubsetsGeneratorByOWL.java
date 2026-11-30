@@ -107,18 +107,31 @@ public class PediatricSubsetsGeneratorByOWL {
 	public static String HEADING = "NCI Subset Name\tNCI Subset Code\tNCI Code\tNCI Preferred Name\tNCI Synonyms\tNCI DEFINITION\tNeoplastic_Status";
     public String ncit_version = null;
     public Vector role_data = null;
+    String dataDir = null;
 
-    static String NCIT_OWL = ConfigurationController.reportGenerationDirectory + File.separator + ConfigurationController.owlfile; //"ThesaurusInferred_forTS.owl";
-	static String PARENT_CHILD_FILE = ConfigurationController.reportGenerationDirectory + File.separator + ConfigurationController.hierfile; // "parent_child.txt";
-	static String RESTRICTION_FILE = ConfigurationController.reportGenerationDirectory + File.separator + ConfigurationController.rolefile; //"roles.txt";
-	static String AXIOM_FILE = ConfigurationController.reportGenerationDirectory + File.separator + ConfigurationController.axiomfile;
+    String NCIT_OWL = null;//ConfigurationController.reportGenerationDirectory + File.separator + ConfigurationController.owlfile; //"ThesaurusInferred_forTS.owl";
+	String PARENT_CHILD_FILE = null;//ConfigurationController.reportGenerationDirectory + File.separator + ConfigurationController.hierfile; // "parent_child.txt";
+	String RESTRICTION_FILE = null;//ConfigurationController.reportGenerationDirectory + File.separator + ConfigurationController.rolefile; //"roles.txt";
+	String AXIOM_FILE = null;//ConfigurationController.reportGenerationDirectory + File.separator + ConfigurationController.axiomfile;
 
     public OWLScanner scanner = null;
-    public PediatricSubsetsGeneratorByOWL(String owlfile) {
-    	initialize();
-    }
+
+	public PediatricSubsetsGeneratorByOWL() {
+		this.dataDir = ConfigurationController.reportGenerationDirectory;
+		initialize();
+	}
+
+	public PediatricSubsetsGeneratorByOWL(String dataDir) {
+		this.dataDir = dataDir;
+		initialize();
+	}
 
     public void initialize() {
+		NCIT_OWL = dataDir + File.separator + ConfigurationController.owlfile; //"ThesaurusInferred_forTS.owl";
+		PARENT_CHILD_FILE = dataDir + File.separator + ConfigurationController.hierfile; // "parent_child.txt";
+		RESTRICTION_FILE = dataDir + File.separator + ConfigurationController.rolefile; //"roles.txt";
+		AXIOM_FILE = dataDir + File.separator + ConfigurationController.axiomfile;
+
 		scanner = new OWLScanner(NCIT_OWL);
 		ncit_version = scanner.extractVersion();
 		propertyMap = scanner.getPropertyMap(scanner.get_owl_vec());
@@ -126,7 +139,7 @@ public class PediatricSubsetsGeneratorByOWL {
 
 		properties = scanner.extractAnnotationProperties(scanner.get_owl_vec());
 		System.out.println("properties: " + properties.size());
-		Utils.saveToFile("properties.txt", properties);
+		//Utils.saveToFile("properties.txt", properties);
 
 		propertyCode2NameHashMap = new HashMap();
 		propertyName2CodeHashMap = new HashMap();
@@ -139,17 +152,20 @@ public class PediatricSubsetsGeneratorByOWL {
 			propertyName2CodeHashMap.put(property_name, property_code);
 		}
 
-		String prop_code = "rdfs:label";
-		System.out.println(prop_code);
-
-		Vector w = scanner.extractPropertyData(prop_code);
+		Vector w = Utils.readFile(PARENT_CHILD_FILE);
 		for (int i=0; i<w.size(); i++) {
 			String line = (String) w.elementAt(i);
 			Vector u = StringUtils.parseData(line, '|');
-			String code = (String) u.elementAt(0);
-			String label = (String) u.elementAt(1);
+			String code = (String) u.elementAt(1);
+			String label = (String) u.elementAt(0);
+			//label = HTMLDecoder.decode(label);
+			code2LabelMap.put(code, label);
+			code = (String) u.elementAt(3);
+			label = (String) u.elementAt(2);
+			//label = HTMLDecoder.decode(label);
 			code2LabelMap.put(code, label);
 		}
+		System.out.println("Number of concepts: " + code2LabelMap.keySet().size());
 
 		axiomfile = AXIOM_FILE;
 		System.out.println(axiomfile);
@@ -815,47 +831,6 @@ public class PediatricSubsetsGeneratorByOWL {
 		return null;
 	}
 
-	public static void main5(String[] args) {
-		long ms = System.currentTimeMillis();
-		String uniifile = args[0];
-		Vector v = readFile(uniifile);
-		HashSet hset = vector2HashSet(v);
-		System.out.println(hset.size());
-
-		String colStr = args[1];
-		int col = Integer.parseInt(colStr);
-		String datafile = args[2];
-		char delim = '\t';
-
-		v = readFile(datafile);
-
-		Vector w = new Vector();
-		//UNII	Display Name	RN
-		w.add("UNII	Display Name	RN");
-
-		for (int i=1; i<v.size(); i++) {
-			String line = (String) v.elementAt(i);
-			Vector u = StringUtils.parseData(line, '\t');
-			String unii = (String) u.elementAt(0);
-
-			if (i<10) {
-				System.out.println(unii);
-
-			}
-			if (hset.contains(unii)) {
-				w.add((String) u.elementAt(0) + "\t"+ (String) u.elementAt(1) + "\t" + (String) u.elementAt(2));
-			}
-		}
-		String outputfile = "rn_" + datafile;
-		Utils.saveToFile(outputfile, w);
-		int m = v.size()-1;
-		System.out.println("datafile: " + m);
-		int n = w.size()-1;
-		System.out.println("hset.size(): " + hset.size());
-		System.out.println("w: " + n);
-		System.out.println("Total run time (ms): " + (System.currentTimeMillis() - ms));
-	}
-
 	public Vector getSubset(String named_graph) {
         //String query = construct_get_subset(named_graph);
         Vector v = null;//basicQueryUtils.executeQuery(query);
@@ -1133,12 +1108,6 @@ public class PediatricSubsetsGeneratorByOWL {
 	*/
 	}
 
-/*
-	public Vector getRoleSourceData(String role_code, String target_code) {
-		return null;
-	}
-*/
-
 	//ChildhoodNei=oplasmSubset.txt
 	public Vector searchDistinctTermTypes(String filename) {
 		Vector w = new Vector();
@@ -1185,7 +1154,7 @@ public class PediatricSubsetsGeneratorByOWL {
 		Utils.saveToFile(filename, v);
 	}
 
-    public void run() {
+    public String run() {
 		constructChildhoodNeoplasmSubset();
 		constructChildhoodBenignNeoplasmSubset();
 		constructChildhoodMalignantNeoplasmSubset();
@@ -1210,6 +1179,7 @@ public class PediatricSubsetsGeneratorByOWL {
 		String excelfile = label0 + "_(" + version + ")_" + StringUtils.getToday() + ".xlsx";
 		new ExcelWriter().writeToXSSF(datafile_vec, excelfile, delim, sheetLabel_vec, null);
 		System.out.println(excelfile + " generated.");
+		return excelfile;
 	}
 
 	public Vector getAssociations(String code) {
@@ -1235,12 +1205,18 @@ public class PediatricSubsetsGeneratorByOWL {
 		return (Vector) hmap.get(code);
 	}
 
-	public static void main(String[] args) {
+	public static void run(String dataDir) {
 		long ms = System.currentTimeMillis();
-		PediatricSubsetsGeneratorByOWL utils = new PediatricSubsetsGeneratorByOWL(NCIT_OWL);
-		utils.run();
-		System.out.println("Done");
-		System.out.println("Total run time (ms): " + (System.currentTimeMillis() - ms));
+		new PediatricSubsetsGeneratorByOWL(dataDir).run();
+	    long ms1 = System.currentTimeMillis();
+	    long timeElapsed = ms1 - ms;
+	    System.out.println("Total runtime " + timeElapsed + " (milli-seconds).");
 	}
+
+	public static void main(String[] args) {
+		String dataDir = ConfigurationController.reportGenerationDirectory;
+		run(dataDir);
+	}
+
 }
 
