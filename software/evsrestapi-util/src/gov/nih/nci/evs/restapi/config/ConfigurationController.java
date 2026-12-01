@@ -141,6 +141,9 @@ public class ConfigurationController {
 	public final static String AUTOCOMPLETE_MATCH_OBJECTS = properties.getProperty("autoCompleteMatchObjects");
 	public final static String AUTOCOMPLETE_MATCH_OBJECT_VARIABLE = properties.getProperty("autoCompleteMatchObjectVariable");
 
+	public final static String REPORTS = properties.getProperty("reports");
+	public final static String EMAIL_ADDRESSES = properties.getProperty("email_addresses");
+
 	/**
 	 * To be implemented by each descendant testcase.
 	 *
