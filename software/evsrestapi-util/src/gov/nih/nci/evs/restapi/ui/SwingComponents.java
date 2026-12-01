@@ -7,6 +7,7 @@ import javax.swing.*;
 import javax.swing.tree.DefaultMutableTreeNode;
 import javax.swing.event.TreeSelectionEvent;
 import javax.swing.event.TreeSelectionListener;
+import javax.swing.DefaultComboBoxModel;
 
 import java.awt.*;
 import java.awt.event.*;
@@ -551,6 +552,56 @@ public class SwingComponents {
 			}
         });
         return btn;
+	}
+
+	public static JComboBox createJComboBox() {
+		int x_dim = 300;
+		int y_dim = 25;
+		return createJComboBox(null, x_dim, y_dim);
+	}
+
+	public static JComboBox createJComboBox(int x_dim, int y_dim) {
+		return createJComboBox(null, x_dim, y_dim);
+	}
+
+	public static JComboBox createJComboBox(Vector elements, int x_dim, int y_dim) {
+		DefaultComboBoxModel<String> model = new DefaultComboBoxModel<>();
+		if (elements != null && elements.size() > 0) {
+			for (int i=0; i<elements.size(); i++) {
+				String element = (String) elements.elementAt(i);
+				model.addElement(element);
+			}
+		}
+		JComboBox<String> comboBox = new JComboBox<>(model);
+		comboBox.setPreferredSize(new Dimension(x_dim, y_dim));
+		return comboBox;
+	}
+
+    public static void populateJComboBox(JComboBox comboBox, String action, Vector items) {
+		if (items != null && items.size() > 0) {
+	   // Retrieve the model safely
+			ComboBoxModel<String> model = comboBox.getModel();
+			if (model instanceof DefaultComboBoxModel) {
+				DefaultComboBoxModel<String> defaultModel = (DefaultComboBoxModel<String>) model;
+				if (action.compareTo("Add") == 0) {
+					for (int i=0; i<items.size(); i++) {
+						String item = (String) items.elementAt(i);
+						defaultModel.addElement(item);
+					}
+				} else if (action.compareTo("Remove") == 0) {
+					for (int i=0; i<items.size(); i++) {
+						String item = (String) items.elementAt(i);
+						defaultModel.removeElement(item);
+					}
+				}
+			}
+			// Print all items
+			for (int i = 0; i < model.getSize(); i++) {
+				System.out.println("Item " + i + ": " + model.getElementAt(i));
+			}
+		} else {
+			System.out.println("The combo box does not use DefaultComboBoxModel.");
+		}
 	}
 
     public static void main(String[] args) {
