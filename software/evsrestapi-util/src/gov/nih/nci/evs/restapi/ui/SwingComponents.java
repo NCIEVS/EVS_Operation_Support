@@ -8,6 +8,7 @@ import javax.swing.tree.DefaultMutableTreeNode;
 import javax.swing.event.TreeSelectionEvent;
 import javax.swing.event.TreeSelectionListener;
 import javax.swing.DefaultComboBoxModel;
+import javax.swing.BoxLayout;
 
 import java.awt.*;
 import java.awt.event.*;
@@ -603,6 +604,32 @@ public class SwingComponents {
 			System.out.println("The combo box does not use DefaultComboBoxModel.");
 		}
 	}
+
+    public static JPanel createButtonGroupPanel(Vector<JButton> btn_vec) {
+		JPanel panel = new JPanel(new FlowLayout(FlowLayout.CENTER, 10, 10));
+		ButtonGroup btnGroup = new ButtonGroup();
+		for (int i=0; i<btn_vec.size(); i++) {
+			JButton btn = (JButton) btn_vec.elementAt(i);
+			btnGroup.add(btn);
+			panel.add(btn);
+		}
+		return panel;
+	}
+
+    public static JPanel createButtonGroupPanel(Vector<JButton> btn_vec, boolean vertical) {
+		if (!vertical) {
+			return createButtonGroupPanel(btn_vec);
+		}
+        JPanel panel = new JPanel();
+        panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS)); // vertical flow
+
+		for (int i=0; i<btn_vec.size(); i++) {
+			JButton btn = (JButton) btn_vec.elementAt(i);
+			panel.add(btn);
+		}
+		return panel;
+    }
+
 
     public static void main(String[] args) {
         JFrame frame = new JFrame("Tree");
