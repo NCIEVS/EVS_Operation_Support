@@ -9,6 +9,7 @@ import javax.swing.event.TreeSelectionEvent;
 import javax.swing.event.TreeSelectionListener;
 import javax.swing.DefaultComboBoxModel;
 import javax.swing.BoxLayout;
+import javax.swing.table.DefaultTableModel;
 
 import java.awt.*;
 import java.awt.event.*;
@@ -107,7 +108,7 @@ public class SwingComponents {
 		return tree;
 	}
 
-    public static JScrollPane ceateHierarchyScrollPane(String rootCode) {
+    public static JScrollPane createHierarchyScrollPane(String rootCode) {
 		DefaultMutableTreeNode root = createTreeNode(rootCode);
         JTree tree = new JTree(root);
         JScrollPane scrollPane = new JScrollPane(tree);
@@ -630,11 +631,42 @@ public class SwingComponents {
 		return panel;
     }
 
+    public static JTable createJTable(String[] columnNames) {
+        DefaultTableModel tableModel = new DefaultTableModel(columnNames, 0);
+        JTable table = new JTable(tableModel);
+        table.setFillsViewportHeight(true);
+        return table;
+	}
+
+    public static JScrollPane createJTableScrollPane(JTable table, int x_dim, int y_dim) {
+		JScrollPane scrollPane = new JScrollPane(table);
+		scrollPane.setPreferredSize(new Dimension(x_dim, y_dim));
+		return scrollPane;
+	}
+
+    public static void populateJTable(JTable table, Object[][] data) {
+		DefaultTableModel tableModel = (DefaultTableModel) table.getModel();
+		int num_rows = data.length;
+		int num_cols = data[0].length;
+		for (int i=0; i<num_rows; i++) {
+			Object[] objs = new Object[num_cols];
+			for (int j=0; j<objs.length; j++) {
+				objs[j] = data[i][j];
+			}
+			tableModel.addRow(objs);
+		}
+	}
+
+    public static void resetJTable(JTable table) {
+		DefaultTableModel model = (DefaultTableModel) table.getModel();
+		model.setRowCount(0);
+	}
+
 
     public static void main(String[] args) {
         JFrame frame = new JFrame("Tree");
         String root = args[0];
-        JScrollPane scrollPane = ceateHierarchyScrollPane(root);
+        JScrollPane scrollPane = createHierarchyScrollPane(root);
         frame.add(scrollPane);
         frame.setSize(400, 400);
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
