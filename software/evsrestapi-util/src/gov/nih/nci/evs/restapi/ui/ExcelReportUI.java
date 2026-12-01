@@ -14,6 +14,10 @@ public class ExcelReportUI {
     static String PIE_CHART_OUTPUT_FILE = "NCIT_Concept_Stats_By_Contributing_Source.xlsx";
     static String CS_DATA_FILE = "cs_data.txt";
 
+    static String  ChildhoodBenignNeoplasmSubset = "ChildhoodBenignNeoplasmSubset.txt";
+    static String  ChildhoodMalignantNeoplasmSubset = "ChildhoodMalignantNeoplasmSubset.txt";
+    static String  ChildhoodNeoplasmSubset = "ChildhoodNeoplasmSubset.txt";
+
     public static void main(String[] args) {
         // Create the main frame
         JFrame frame = new JFrame("PieChart UI");
@@ -120,6 +124,25 @@ public class ExcelReportUI {
 							String excelfile = new PediatricSubsetsGeneratorByOWL(dataDir).run();
 							label_4.setText(excelfile + " generated.");
 							outputfileBtn.setText(excelfile);
+							tp_1.setText("");
+                            SwingComponents.appendLine(tp_1, "************" + ChildhoodBenignNeoplasmSubset + "************");
+							Vector w = Utils.readFile(ChildhoodBenignNeoplasmSubset);
+							for (int i=0; i<w.size(); i++) {
+								String line = (String) w.elementAt(i);
+								SwingComponents.appendLine(tp_1, line);
+							}
+                            SwingComponents.appendLine(tp_1, "************" + ChildhoodMalignantNeoplasmSubset + "************");
+							w = Utils.readFile(ChildhoodMalignantNeoplasmSubset);
+							for (int i=0; i<w.size(); i++) {
+								String line = (String) w.elementAt(i);
+								SwingComponents.appendLine(tp_1, line);
+							}
+                            SwingComponents.appendLine(tp_1, "************" + ChildhoodNeoplasmSubset + "************");
+							w = Utils.readFile(ChildhoodNeoplasmSubset);
+							for (int i=0; i<w.size(); i++) {
+								String line = (String) w.elementAt(i);
+								SwingComponents.appendLine(tp_1, line);
+							}
 						}
 
 					} catch (Exception ex) {
