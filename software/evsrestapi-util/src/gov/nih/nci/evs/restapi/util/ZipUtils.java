@@ -165,16 +165,9 @@ public class ZipUtils {
     }
 
 	public static void main(String[] args) throws IOException {
-		/*
-		String rootDir = args[0];;
-		String zipfle = args[1];
-		zipFile(rootDir, zipfle);
-		*/
-
-        String zipfle = args[0];
-		String destDir = args[1];;
+		String zipfle = args[0];
+		String destDir = args[1];
 		unzip(zipfle, destDir);
-
 	}
 
 }
