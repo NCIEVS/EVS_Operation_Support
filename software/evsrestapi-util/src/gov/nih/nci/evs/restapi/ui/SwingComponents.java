@@ -631,6 +631,16 @@ public class SwingComponents {
 		return panel;
     }
 
+    public static String[] delmitedString2StringArray(String delimitedStr, char delim) {
+		Vector u = StringUtils.parseData(delimitedStr, delim);
+        String[] a = new String[u.size()];
+        for (int i=0; i<u.size(); i++) {
+			String t = (String) u.elementAt(i);
+			a[i] = t;
+		}
+        return a;
+	}
+
     public static JTable createJTable(String[] columnNames) {
         DefaultTableModel tableModel = new DefaultTableModel(columnNames, 0);
         JTable table = new JTable(tableModel);
@@ -641,7 +651,26 @@ public class SwingComponents {
     public static JScrollPane createJTableScrollPane(JTable table, int x_dim, int y_dim) {
 		JScrollPane scrollPane = new JScrollPane(table);
 		scrollPane.setPreferredSize(new Dimension(x_dim, y_dim));
+		scrollPane.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_ALWAYS);
 		return scrollPane;
+	}
+
+	public static Object[][] createObjectArray(Vector v, char delim, boolean skipHeading) {
+		if (skipHeading) {
+			Object removedElement = v.remove(0);
+		}
+		String firstLn = (String) v.elementAt(0);
+		Vector u = StringUtils.parseData(firstLn, delim);
+		Object[][] a = new Object[v.size()][u.size()];
+		for (int i=0; i<v.size(); i++) {
+			String line = (String) v.elementAt(i);
+			u = StringUtils.parseData(line, delim);
+			for (int j=0; j<u.size(); j++) {
+				String t = (String) u.elementAt(j);
+				a[i][j] = t;
+			}
+		}
+		return a;
 	}
 
     public static void populateJTable(JTable table, Object[][] data) {

@@ -176,7 +176,7 @@ public class UIHelperPlus {
 		out.println("");
 		out.println("    public static void main(String[] args) {");
 		out.println("        // Create the main frame");
-		out.println("        JFrame frame = new JFrame(\"" + className + " UI\");");
+		out.println("        JFrame frame = new JFrame(\"" + className + "\");");
 		out.println("        frame.setExtendedState(JFrame.MAXIMIZED_BOTH);");
 		out.println("        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);");
 		out.println("        frame.setSize(800, 200);");
