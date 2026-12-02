@@ -64,6 +64,7 @@ public class UIHelper {
 		for (int i=1; i<v.size(); i++) {
 			y = i-1;
 			String line = (String) v.elementAt(i);
+			line = line.trim();
 			System.out.println(line);
 			out.println("//" + line);
 			Vector u = StringUtils.parseData(line, '|');
