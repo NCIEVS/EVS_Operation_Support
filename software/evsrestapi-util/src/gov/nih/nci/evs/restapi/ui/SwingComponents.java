@@ -181,7 +181,7 @@ public class SwingComponents {
         return btn;
 	}
 
-	public static JButton createFileChooserButton(String title, Vector extensionFilters, JTextField tf1) {
+	public static JButton createFileChooserButton(String title, Vector extensionFilters, JComponent component) {
         JButton btn1 = new JButton("Browse");
         btn1.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
@@ -207,7 +207,16 @@ public class SwingComponents {
 					if (userSelection == JFileChooser.APPROVE_OPTION) {
 						File fileToOpen = fileChooser.getSelectedFile();
 						String inputfile = fileToOpen.getAbsolutePath();
-						tf1.setText(inputfile);
+						if (component instanceof JTextField) {
+							JTextField tf = (JTextField) component;
+							tf.setText(inputfile);
+						} else if (component instanceof JTextPane) {
+							JTextPane tp = (JTextPane) component;
+							tp.setText(inputfile);
+						} else if (component instanceof JLabel) {
+							JLabel label = (JLabel) component;
+							label.setText(inputfile);
+						}
 					}
 				}
 			}
