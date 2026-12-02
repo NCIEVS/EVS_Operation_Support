@@ -344,7 +344,7 @@ public class HTTPUtils {
 			}
 		} catch (Exception ex) {
 			//ex.printStackTrace();
-			System.out.println("ERROR: runQuery " + query);
+			//System.out.println("ERROR: runQuery " + query);
 		}
 		return new SortUtils().quickSort(v);
 	}
