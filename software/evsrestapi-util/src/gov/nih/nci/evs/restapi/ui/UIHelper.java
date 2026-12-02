@@ -153,12 +153,21 @@ public class UIHelper {
 					String valueStr = (String) u2.elementAt(1);
 					String t2 = (String) u2.elementAt(1);
 					Vector values = StringUtils.parseData(valueStr, ';');
-					out.println("        String valueStr = " + "\"" + t2 + "\";");
-					out.println("        Vector values = StringUtils.parseData(valueStr, ';');");
-					out.println("        String[] options = new String[values.size()];");
-					out.println("        for (int k=0; k<values.size(); k++) {");
-					out.println("        	options[k] = (String) values.elementAt(k);");
-					out.println("        }");
+					if (combobox_count == 1) {
+						out.println("        String valueStr = " + "\"" + t2 + "\";");
+						out.println("        Vector values = StringUtils.parseData(valueStr, ';');");
+						out.println("        String[] options = new String[values.size()];");
+						out.println("        for (int k=0; k<values.size(); k++) {");
+						out.println("        	options[k] = (String) values.elementAt(k);");
+						out.println("        }");
+				    } else {
+						out.println("        valueStr = " + "\"" + t2 + "\";");
+						out.println("        values = StringUtils.parseData(valueStr, ';');");
+						out.println("        options = new String[values.size()];");
+						out.println("        for (int k=0; k<values.size(); k++) {");
+						out.println("        	options[k] = (String) values.elementAt(k);");
+						out.println("        }");
+					}
 					out.println("        JComboBox<String> " + comboboxId + " = new JComboBox<>(options);");
 
 					out.println("        gbc.gridx = " + x + ";");
