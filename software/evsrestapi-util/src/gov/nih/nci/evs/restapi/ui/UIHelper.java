@@ -48,6 +48,8 @@ public class UIHelper {
 		int btn_count = 0;
 		int buttonpanel_count = 0;
 		int table_count = 0;
+		int combocheckbox_count = 0;
+		int panel_count = 0;
 
 		String labelId = null;
 		String tfId = null;
@@ -59,6 +61,8 @@ public class UIHelper {
 		String checkboxId = null;
 		String btnId = null;
 		String buttonpanelId = null;
+		String combocheckboxId = null;
+		String panelId = null;
 
 		Vector v = Utils.readFile(ui_design);
 		for (int i=1; i<v.size(); i++) {
@@ -170,11 +174,40 @@ public class UIHelper {
 						out.println("        }");
 					}
 					out.println("        JComboBox<String> " + comboboxId + " = new JComboBox<>(options);");
-
 					out.println("        gbc.gridx = " + x + ";");
 					out.println("        gbc.gridy = " + y + ";");
 					out.println("        gbc.insets = new Insets(3, 3, 3, 3);");
 					out.println("        panel.add(" + comboboxId + ", gbc);");
+
+				} else if (s.compareTo("ComboCheckBox") == 0) {
+					combocheckbox_count++;
+					combocheckboxId = "combocheckbox_" + combobox_count;
+					panel_count++;
+					panelId = "panel_" + panel_count;
+
+					String t2 = (String) u2.elementAt(1);
+					if (combocheckbox_count == 1) {
+						out.println("        String valueStr = " + "\"" + t2 + "\";");
+						out.println("        JCheckBox[] checkBoxes " + " = ComboCheckBox.createComboCheckBox(valueStr, ';');");
+						out.println("        JComboBox<JCheckBox> " + combocheckboxId + " = ComboCheckBox.createComboCheckBox(checkBoxes);");
+				    } else {
+						out.println("        valueStr = " + "\"" + t2 + "\";");
+						out.println("        checkBoxes " + " = ComboCheckBox.createComboCheckBox(valueStr, ';');");
+						out.println("        " + combocheckboxId + " = ComboCheckBox.createComboCheckBox(checkBoxes);");
+					}
+
+					out.println("        " + combocheckboxId + ".setPreferredSize(new Dimension(600, 30));");
+					if (panel_count == 1) {
+						out.println("        JPanel " + panelId + " = new JPanel();");
+						out.println("        " + panelId + ".add(" + combocheckboxId +");");
+				    } else {
+						out.println("        " + panelId + " = new JPanel();");
+						out.println("        " + panelId + ".add(" + combocheckboxId +");");
+					}
+					out.println("        gbc.gridx = " + x + ";");
+					out.println("        gbc.gridy = " + y + ";");
+					out.println("        gbc.insets = new Insets(3, 3, 3, 3);");
+					out.println("        panel.add(" + panelId + ", gbc);");
 
 				} else if (s.compareTo("JRadioButton") == 0) {
 					radiobutton_count++;
