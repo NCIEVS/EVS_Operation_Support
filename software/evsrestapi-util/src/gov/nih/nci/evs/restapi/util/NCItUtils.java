@@ -66,7 +66,13 @@ public class NCItUtils {
         }
     }
 
+//String valueStr = "Hierarchy;Axiom;Restriction;Subset;Association;Property;Object Property;Annotation Property;Datatype Property;";
 	public static void generateReports(String owlfile, String outputDir) {
+		Vector types = null;
+		generateReports(owlfile, outputDir, types);
+	}
+
+	public static void generateReports(String owlfile, String outputDir, Vector types) {
 		System.out.println("owlfile: " + owlfile);
 		System.out.println("outputDir: " + outputDir);
 
@@ -88,72 +94,93 @@ public class NCItUtils {
 
         OWLScanner owlscanner = new OWLScanner(owlfile);
         // Axiom file
-		Vector w = ScannerUtils.extractAxioms(owlscanner.get_owl_vec());
-		String outputfile = outputDir + File.separator + AXIOM_FILE;
-		Utils.saveToFile(outputfile, w);
-		HTMLDecoder.run(outputfile);
-		long size = getFileSize(outputfile);
-		System.out.println(outputfile + " generated. (Number of lines: " + w.size() + ", File size: " + size + ")");
+		Vector w = null;
+		String outputfile = null;
+		long size = 0;
+		if (types == null || types.contains("Axiom")) {
+			w = ScannerUtils.extractAxioms(owlscanner.get_owl_vec());
+			outputfile = outputDir + File.separator + AXIOM_FILE;
+			Utils.saveToFile(outputfile, w);
+			HTMLDecoder.run(outputfile);
+			size = getFileSize(outputfile);
+			System.out.println(outputfile + " generated. (Number of lines: " + w.size() + ", File size: " + size + ")");
+		}
 
 		// Hierarchy file
-		w = owlscanner.extractHierarchicalRelationships(owlscanner.get_owl_vec());
-		outputfile = outputDir + File.separator + HIER_FILE;
-		Utils.saveToFile(outputfile, w);
-		HTMLDecoder.run(outputfile);
-		size = getFileSize(outputfile);
-		System.out.println(outputfile + " generated. (Number of lines: " + w.size() + ", File size: " + size + ")");
+		if (types == null || types.contains("Hierarchy")) {
+			w = owlscanner.extractHierarchicalRelationships(owlscanner.get_owl_vec());
+			outputfile = outputDir + File.separator + HIER_FILE;
+			Utils.saveToFile(outputfile, w);
+			HTMLDecoder.run(outputfile);
+			size = getFileSize(outputfile);
+			System.out.println(outputfile + " generated. (Number of lines: " + w.size() + ", File size: " + size + ")");
+	    }
 
 		// Role file
-		w = owlscanner.extractOWLRestrictions(owlscanner.get_owl_vec());
-		outputfile = outputDir + File.separator + ROLE_FILE;
-		Utils.saveToFile(outputfile, w);
-		size = getFileSize(outputfile);
-		System.out.println(outputfile + " generated. (Number of lines: " + w.size() + ", File size: " + size + ")");
+		if (types == null || types.contains("Restriction")) {
+			w = owlscanner.extractOWLRestrictions(owlscanner.get_owl_vec());
+			outputfile = outputDir + File.separator + ROLE_FILE;
+			Utils.saveToFile(outputfile, w);
+			size = getFileSize(outputfile);
+			System.out.println(outputfile + " generated. (Number of lines: " + w.size() + ", File size: " + size + ")");
+		}
 
 		// Value set file
-		w = owlscanner.extractAssociations(owlscanner.get_owl_vec(), "A8");
-		outputfile = outputDir + File.separator + VS_FILE;
-		Utils.saveToFile(outputfile, w);
-		size = getFileSize(outputfile);
-		System.out.println(outputfile + " generated. (Number of lines: " + w.size() + ", File size: " + size + ")");
+		if (types == null || types.contains("Subset")) {
+			w = owlscanner.extractAssociations(owlscanner.get_owl_vec(), "A8");
+			outputfile = outputDir + File.separator + VS_FILE;
+			Utils.saveToFile(outputfile, w);
+			size = getFileSize(outputfile);
+			System.out.println(outputfile + " generated. (Number of lines: " + w.size() + ", File size: " + size + ")");
+		}
 
 		// Association file
-		w = owlscanner.extractAssociations(owlscanner.get_owl_vec());
-		outputfile = outputDir + File.separator + ASSOCIATION_FILE;
-		Utils.saveToFile(outputfile, w);
-		size = getFileSize(outputfile);
-		System.out.println(outputfile + " generated. (Number of lines: " + w.size() + ", File size: " + size + ")");
+		if (types == null || types.contains("Association")) {
+			w = owlscanner.extractAssociations(owlscanner.get_owl_vec());
+			outputfile = outputDir + File.separator + ASSOCIATION_FILE;
+			Utils.saveToFile(outputfile, w);
+			size = getFileSize(outputfile);
+			System.out.println(outputfile + " generated. (Number of lines: " + w.size() + ", File size: " + size + ")");
+		}
 
 		// Properety file
-		w = owlscanner.extractProperties(owlscanner.get_owl_vec());
-		outputfile = outputDir + File.separator + PROPERTY_FILE;
-		Utils.saveToFile(outputfile, w);
-		HTMLDecoder.run(outputfile);
-		size = getFileSize(outputfile);
-		System.out.println(outputfile + " generated. (Number of lines: " + w.size() + ", File size: " + size + ")");
+		if (types == null || types.contains("Property")) {
+			w = owlscanner.extractProperties(owlscanner.get_owl_vec());
+			outputfile = outputDir + File.separator + PROPERTY_FILE;
+			Utils.saveToFile(outputfile, w);
+			HTMLDecoder.run(outputfile);
+			size = getFileSize(outputfile);
+			System.out.println(outputfile + " generated. (Number of lines: " + w.size() + ", File size: " + size + ")");
+		}
 
         // Object property file
-		w = owlscanner.extractObjectProperties(owlscanner.get_owl_vec());
-		outputfile = outputDir + File.separator + OBJECT_PROPERTY_FILE;
-		Utils.saveToFile(outputfile, w);
-		HTMLDecoder.run(outputfile);
-		size = getFileSize(outputfile);
-		System.out.println(outputfile + " generated. (Number of lines: " + w.size() + ", File size: " + size + ")");
+        if (types == null || types.contains("Object Property")) {
+			w = owlscanner.extractObjectProperties(owlscanner.get_owl_vec());
+			outputfile = outputDir + File.separator + OBJECT_PROPERTY_FILE;
+			Utils.saveToFile(outputfile, w);
+			HTMLDecoder.run(outputfile);
+			size = getFileSize(outputfile);
+			System.out.println(outputfile + " generated. (Number of lines: " + w.size() + ", File size: " + size + ")");
+		}
 
         // Annotation properties file
-		w = owlscanner.getSupportedProperties();
-		outputfile = outputDir + File.separator + ANNOTATION_PROPERTIES_FILE;
-		Utils.saveToFile(outputfile, w);
-		HTMLDecoder.run(outputfile);
-		size = getFileSize(outputfile);
-		System.out.println(outputfile + " generated. (Number of lines: " + w.size() + ", File size: " + size + ")");
+        if (types == null || types.contains("Annotation Property")) {
+			w = owlscanner.getSupportedProperties();
+			outputfile = outputDir + File.separator + ANNOTATION_PROPERTIES_FILE;
+			Utils.saveToFile(outputfile, w);
+			HTMLDecoder.run(outputfile);
+			size = getFileSize(outputfile);
+			System.out.println(outputfile + " generated. (Number of lines: " + w.size() + ", File size: " + size + ")");
+		}
 
         // Datatype file
-        w = owlscanner.extractEnumDataTypes(owlscanner.get_owl_vec());
-        outputfile = outputDir + File.separator + DATATYPE_FILE;
-        Utils.saveToFile(outputfile, w);
-		size = getFileSize(outputfile);
-		System.out.println(outputfile + " generated. (Number of lines: " + w.size() + ", File size: " + size + ")");
+         if (types == null || types.contains("Datatype Property")) {
+			w = owlscanner.extractEnumDataTypes(owlscanner.get_owl_vec());
+			outputfile = outputDir + File.separator + DATATYPE_FILE;
+			Utils.saveToFile(outputfile, w);
+			size = getFileSize(outputfile);
+			System.out.println(outputfile + " generated. (Number of lines: " + w.size() + ", File size: " + size + ")");
+		}
 
         w.clear();
         owlscanner.get_owl_vec().clear();
