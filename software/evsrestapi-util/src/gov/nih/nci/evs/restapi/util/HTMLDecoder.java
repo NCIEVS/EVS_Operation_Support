@@ -11,24 +11,13 @@ public class HTMLDecoder {
 	}
 
 	public static Vector run(Vector v) {
-		Vector w = new Vector();
-		for (int i=0; i<v.size(); i++) {
-			String line = (String) v.elementAt(i);
-			String new_line = decode(line);
-			w.add(new_line);
-		}
-		return w;
+		return decode(v);
 	}
 
 	public static void run(String filename) {
-		Vector w = new Vector();
 		Vector v = Utils.readFile(filename);
-		for (int i=0; i<v.size(); i++) {
-			String line = (String) v.elementAt(i);
-			String new_line = decode(line);
-			w.add(new_line);
-		}
-		SpecialCharReadWrite.saveToFile(filename, w);
+		v = decode(v);
+		SpecialCharReadWrite.saveToFile(filename, v);
 	}
 
 /*
@@ -51,6 +40,16 @@ symbols:
 
 	public static String decode(String input) {
 		return replace(input);
+	}
+
+	public static Vector decode(Vector v) {
+		Vector w = new Vector();
+		for (int i=0; i<v.size(); i++) {
+			String line = (String) v.elementAt(i);
+			String new_line = decode(line);
+			w.add(new_line);
+		}
+        return w;
 	}
 
 	public static String decode2(String input) {
