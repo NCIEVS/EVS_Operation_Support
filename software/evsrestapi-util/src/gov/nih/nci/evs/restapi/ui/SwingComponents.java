@@ -152,7 +152,7 @@ public class SwingComponents {
     public static JScrollPane createJScrollPane4JTextPane(JTextPane textPane) {
 		JScrollPane scrollPane = new JScrollPane(textPane,
 				JScrollPane.VERTICAL_SCROLLBAR_ALWAYS,
-				JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
+				JScrollPane.HORIZONTAL_SCROLLBAR_ALWAYS);
 		return scrollPane;
 	}
 
@@ -300,9 +300,10 @@ public class SwingComponents {
 		StyleConstants.setSpaceAbove(attrs, 0);
 		StyleConstants.setSpaceBelow(attrs, 0);
 		doc.setParagraphAttributes(0, doc.getLength(), attrs, false);
-        JScrollPane scrollPane = new JScrollPane(jt);
-        scrollPane.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_ALWAYS);
-        scrollPane.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_ALWAYS);
+
+		JScrollPane scrollPane = new JScrollPane(jt,
+				JScrollPane.VERTICAL_SCROLLBAR_ALWAYS,
+				JScrollPane.HORIZONTAL_SCROLLBAR_ALWAYS);
         return scrollPane;
 	}
 
@@ -448,6 +449,7 @@ public class SwingComponents {
 	    JButton btn = SwingComponents.createFileChooserButton(title, filters, tf);
 	    return btn;
 	}
+
 
     public static JScrollPane createScrollPane(int dim_x, int dim_y) {
         JScrollPane scrollPane = new JScrollPane();
