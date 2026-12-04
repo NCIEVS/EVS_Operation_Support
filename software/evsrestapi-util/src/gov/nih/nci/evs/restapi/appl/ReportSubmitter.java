@@ -78,42 +78,44 @@ public class ReportSubmitter {
 
 
 	public static void generateAxiomFile() {
-		 //Vector w = owlscanner.extractAxiomData(null);
 		 Vector w = ScannerUtils.extractAxioms(owlscanner.get_owl_vec());
+		 w = HTMLDecoder.decode(w);
 		 Utils.saveToFile(AXIOM_FILE, w);
-		 HTMLDecoder.run(AXIOM_FILE);
 		 System.out.println(AXIOM_FILE + " generated.");
 	 }
 
 	 public static void generateHierarchyFile() {
 		 Vector w = owlscanner.extractHierarchicalRelationships(owlscanner.get_owl_vec());
+		 w = HTMLDecoder.decode(w);
 		 Utils.saveToFile(HIER_FILE, w);
-		 HTMLDecoder.run(HIER_FILE);
 		 System.out.println(HIER_FILE + " generated.");
 	 }
 
 	 public static void generateRoleFile() {
 		 Vector w = owlscanner.extractOWLRestrictions(owlscanner.get_owl_vec());
+		 w = HTMLDecoder.decode(w);
 		 Utils.saveToFile(ROLE_FILE, w);
 		 System.out.println(ROLE_FILE + " generated.");
 	 }
 
 	 public static void generateValueSetFile() {
 		 Vector w = owlscanner.extractAssociations(owlscanner.get_owl_vec(), "A8");
+		 w = HTMLDecoder.decode(w);
 		 Utils.saveToFile(VS_FILE, w);
 		 System.out.println(VS_FILE + " generated.");
 	 }
 
 	 public static void generateAssociationFile() {
 		 Vector w = owlscanner.extractAssociations(owlscanner.get_owl_vec());
+		 w = HTMLDecoder.decode(w);
 		 Utils.saveToFile(ASSOCIATION_FILE, w);
 		 System.out.println(ASSOCIATION_FILE + " generated.");
 	 }
 
 	 public static void generatePropertyFile() {
 		 Vector w = owlscanner.extractProperties(owlscanner.get_owl_vec());
+		 w = HTMLDecoder.decode(w);
 		 Utils.saveToFile(PROPERTY_FILE, w);
-		 HTMLDecoder.run(PROPERTY_FILE);
 		 System.out.println(PROPERTY_FILE + " generated.");
 	 }
 
