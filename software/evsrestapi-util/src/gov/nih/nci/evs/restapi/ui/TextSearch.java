@@ -9,31 +9,9 @@ import java.awt.event.*;
 import java.io.*;
 import java.util.*;
 import javax.swing.text.*;
+import javax.swing.table.DefaultTableModel;
 
 public class TextSearch {
-
-    public static SimpleAttributeSet createSimpleAttributeSet(boolean bold, int size, Color color) {
-        SimpleAttributeSet attr = new SimpleAttributeSet();
-        StyleConstants.setBold(attr, bold);
-        StyleConstants.setFontSize(attr, size);
-        StyleConstants.setForeground(attr, color);
-        return attr;
-	}
-
-	public static JScrollPane createJScrollPane(JTextPane jt, int fontSize, Color color) {
-        StyledDocument doc = jt.getStyledDocument();
-		SimpleAttributeSet attrs = createSimpleAttributeSet(false, fontSize, color);
-		StyleConstants.setLineSpacing(attrs, 0);
-		StyleConstants.setSpaceAbove(attrs, 0);
-		StyleConstants.setSpaceBelow(attrs, 0);
-		doc.setParagraphAttributes(0, doc.getLength(), attrs, false);
-
-		JScrollPane scrollPane = new JScrollPane(jt,
-				JScrollPane.VERTICAL_SCROLLBAR_ALWAYS,
-				JScrollPane.HORIZONTAL_SCROLLBAR_ALWAYS);
-        return scrollPane;
-	}
-
 
     public static void main(String[] args) {
         // Create the main frame
@@ -93,8 +71,11 @@ public class TextSearch {
         //NoWrapTextPane tp_1 = new NoWrapTextPane();
         tp_1.setPreferredSize(new Dimension(600, 400));
 
-        //JScrollPane scrollpan_1 = SwingComponents.createJScrollPane(tp_1, 12, Color.BLUE);
-        JScrollPane scrollpan_1 = createJScrollPane(tp_1, 12, Color.BLUE);
+        String[] columnNames = new String[] {"Line Number", "Data"};
+        JTable table = SwingComponents.createJTable(columnNames);
+        JScrollPane scrollpan_1 = SwingComponents.createJTableScrollPane(table, 600, 400);
+        scrollpan_1.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_ALWAYS);
+        //JScrollPane scrollpan_1 = createJScrollPane(tp_1, 12, Color.BLUE);
         gbc.gridx = 1;
         gbc.gridy = 2;
         gbc.insets = new Insets(3, 3, 3, 3);
@@ -142,19 +123,30 @@ public class TextSearch {
 						String inputfile = tf_1.getText();
 						String target = tf_2.getText();
 						Vector v = Utils.readFile(inputfile);
-						int n = 0;
+						Vector w = new Vector();
 						for (int i=0; i<v.size(); i++) {
 							String line = (String) v.elementAt(i);
-							line = "Line " + i + ": " + line;
-							if (line.indexOf(target) != -1) {
-								SwingComponents.appendLine(tp_1, line);
-								n++;
+							if (line.indexOf("\t") == -1) {
+								if (line.indexOf(target) != -1) {
+									w.add("" + i + "\t" + line);
+								}
 							}
 						}
-						if (n == 0) {
+						if (w.size() == 0) {
 							label_5.setText("Target " + target + " not found.");
+							return;
 						}
-
+						System.out.println("w: " + w.size());
+						boolean skipHeading = false;
+						Object[][] data = null;
+						try {
+							data = SwingComponents.createObjectArray(w, '\t', skipHeading);
+							System.out.println("Number of rows: " + data.length);
+							System.out.println("Number of columns: " + data[0].length);
+							SwingComponents.populateJTable(table, data);
+						} catch (Exception ex) {
+							ex.printStackTrace();
+						}
 					} catch (Exception ex) {
 
 					}
@@ -166,12 +158,23 @@ public class TextSearch {
 				String s = e.getActionCommand();
 				if (s.equals("TextPad")) {
 					try {
-						Vector w = new Vector();
-						String t = tp_1.getText();
-						w.add(t);
 						String inputfile = tf_1.getText();
+						String target = tf_2.getText();
+						Vector v = Utils.readFile(inputfile);
+						Vector w = new Vector();
+						w.add("Line Number\tData");
+						for (int i=0; i<v.size(); i++) {
+							String line = (String) v.elementAt(i);
+							if (line.indexOf("\t") == -1) {
+								if (line.indexOf(target) != -1) {
+									w.add("" + i + "\t" + line);
+								}
+							}
+						}
 						int n = inputfile.lastIndexOf(".");
 						String outputfile = inputfile.substring(0, n) + "_result.txt";
+						Utils.saveToFile(outputfile, w);
+						label_5.setText("Search results saved as " + outputfile);
 						ApplicationLauncher.launchTextPad(outputfile);
 
 					} catch (Exception ex) {
@@ -186,8 +189,9 @@ public class TextSearch {
 				if (s.equals("Reset")) {
 					try {
 						label_5.setText("");
-						tp_1.setText("");
 						tf_2.setText("");
+						DefaultTableModel model = (DefaultTableModel) table.getModel();
+						model.setRowCount(0);
 					} catch (Exception ex) {
 
 					}
