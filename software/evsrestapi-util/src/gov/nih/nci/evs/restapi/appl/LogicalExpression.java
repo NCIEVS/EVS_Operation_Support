@@ -89,7 +89,7 @@ public class LogicalExpression {
         this.owlSPARQLUtils = new OWLSPARQLUtils(serviceUrl, username, password);
         this.owlSPARQLUtils.set_named_graph(named_graph);
         constructRangeHashMap(named_graph);
-    }
+     }
 
     public HashMap getRoleCode2RangeNameMap() {
 		return roleCode2RangeNameMap;
@@ -537,14 +537,6 @@ public class LogicalExpression {
 		return buf.toString();
 	}
 
-
-
-    public void run(String named_graph, String code) {
-		boolean debug = true;
-		run(named_graph, code, debug);
-	}
-
-
     public HashMap formatLogicalExpression(HashMap hmap) {
 		HashMap map = new HashMap();
 		map.put("PARENT", new Vector());
@@ -703,18 +695,74 @@ public class LogicalExpression {
 		return map;
 	}
 
-    public void run(String named_graph, String code, boolean debug) {
-        HashMap hmap = getLogicalExpressionData(named_graph, code);
-        if (debug) {
-			Utils.dumpMultiValuedHashMap("Raw Logical Expression Data", hmap);
-		}
+	public static String RAW_DATA = "Raw Data";
+	public static String FORMATTED_DATA = "Formatted Data";
+	public static String JSON = "JSON";
+	public static String LE = "Logical Expression";
+
+/*
+    public static HashMap runLE(String named_graph, String code) {
+		HashMap map = new HashMap();
+		long ms = System.currentTimeMillis();
+        LogicalExpression test = new LogicalExpression(serviceUrl, named_graph, username, password);
+        HashMap hmap = test.getLogicalExpressionData(named_graph, code);
+        map.put(RAW_DATA, hmap);
 		hmap = formatLogicalExpression(hmap);
-		if (debug) {
-		    Utils.dumpMultiValuedHashMap("formatted LogicalExpressionData", hmap);
+		map.put(FORMATTED_DATA, hmap);
+		gov.nih.nci.evs.restapi.bean.LogicalExpression le = test.constructLogicalExpression(code, hmap);
+		map.put(JSON, le.toJson());
+		map.put(LE, le.toString());
+        return map;
+    }
+*/
+
+    public static HashMap run(String serviceUrl, String named_graph, String username, String password, Vector codes) {
+		long ms = System.currentTimeMillis();
+		HashMap map = new HashMap();
+		//HashMap map1 = new HashMap();
+        LogicalExpression test = new LogicalExpression(serviceUrl, named_graph, username, password);
+        for (int i=0; i<codes.size(); i++) {
+			String code = (String) codes.elementAt(i);
+			/*
+			HashMap hmap = test.getLogicalExpressionData(named_graph, code);
+			map1.put(RAW_DATA, hmap);
+			hmap = test.formatLogicalExpression(hmap);
+			map1.put(FORMATTED_DATA, hmap);
+			gov.nih.nci.evs.restapi.bean.LogicalExpression le = test.constructLogicalExpression(code, hmap);
+			map1.put(JSON, le.toJson());
+			map1.put(LE, le.toString());
+			map.put(code, map1);
+			*/
+			HashMap hmap = run(serviceUrl, named_graph, username, password, code);
+			map.put(code, hmap);
 		}
-		gov.nih.nci.evs.restapi.bean.LogicalExpression le = constructLogicalExpression(code, hmap);
-		System.out.println(le.toJson());
-		String expression = le.toString();
+        return map;
+    }
+
+
+    public static HashMap run(String serviceUrl, String named_graph, String username, String password, String code) {
+		HashMap map = new HashMap();
+		long ms = System.currentTimeMillis();
+        LogicalExpression test = new LogicalExpression(serviceUrl, named_graph, username, password);
+        HashMap hmap = test.getLogicalExpressionData(named_graph, code);
+        map.put(RAW_DATA, hmap);
+        //Utils.dumpMultiValuedHashMap(code, hmap);
+		hmap = test.formatLogicalExpression(hmap);
+		map.put(FORMATTED_DATA, hmap);
+		gov.nih.nci.evs.restapi.bean.LogicalExpression le = test.constructLogicalExpression(code, hmap);
+		map.put(JSON, le.toJson());
+		map.put(LE, le.toString());
+        return map;
+    }
+
+    public static void dump(HashMap map) {
+        HashMap hmap = (HashMap) map.get(RAW_DATA);
+		Utils.dumpMultiValuedHashMap("Raw Logical Expression Data", hmap);
+        //hmap = (HashMap) map.get(FORMATTED_DATA);
+		//Utils.dumpMultiValuedHashMap("\nformatted LogicalExpressionData", hmap);
+        String json = (String) map.get(JSON);
+		System.out.println("\n" + json);
+		String expression = (String) map.get(LE);
 		System.out.println("\n" + expression);
     }
 
@@ -1029,16 +1077,10 @@ public class LogicalExpression {
 		return null;
 	}
 
-    public static void test_role(String displayString) {
-		Restriction r = displayString2Restriction(displayString);
-		System.out.println(displayString);
-		System.out.println(r.toJson());
-	}
-
-	public static void run(String serviceUrl, String named_graph, String username, String password, String code, boolean debug) {
+	public static void test(String serviceUrl, String named_graph, String username, String password, String code) {
 		long ms = System.currentTimeMillis();
-        LogicalExpression test = new LogicalExpression(serviceUrl, named_graph, username, password);
-        test.run(named_graph, code, debug);
+		HashMap hmap = run(serviceUrl, named_graph, username, password, code);
+		dump(hmap);
         System.out.println("Total run time (ms): " + (System.currentTimeMillis() - ms));
 	}
 
@@ -1048,9 +1090,18 @@ public class LogicalExpression {
 		String named_graph =  ConfigurationController.namedGraph;
 		String username =  ConfigurationController.username;
 		String password =  ConfigurationController.password;
+		/*
+		String filename = args[0];
+		Vector codes = Utils.readFile(filename);
+		for (int i=0; i<codes.size(); i++) {
+			String code = (String) codes.elementAt(i);
+			HashMap hmap = run(serviceUrl, named_graph, username, password, code);
+			dump(hmap);
+		}
+		*/
 		String code = args[0];
-        LogicalExpression test = new LogicalExpression(serviceUrl, named_graph, username, password);
-        test.run(named_graph, code, true);
+		HashMap hmap = run(serviceUrl, named_graph, username, password, code);
+		dump(hmap);
         System.out.println("Total run time (ms): " + (System.currentTimeMillis() - ms));
 	}
 }
