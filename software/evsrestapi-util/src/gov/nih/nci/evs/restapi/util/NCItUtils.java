@@ -32,8 +32,12 @@ public class NCItUtils {
 	}
 
 	public static void generateReports(String owlfile) {
-		String outputDir = getCurrentWorkingDirectory();
-		generateReports(owlfile, outputDir);
+		try {
+			String outputDir = getCurrentWorkingDirectory();
+			generateReports(owlfile, outputDir);
+		} catch (Exception ex) {
+
+		}
 	}
 
 	public static long getFileSize(String filename) {
@@ -86,10 +90,13 @@ public class NCItUtils {
 
 		long ms = System.currentTimeMillis();
 		try {
-			deleteFile(outputDir);
-			createDirectory(outputDir);
+			String cwd = getCurrentWorkingDirectory();
+			if (outputDir.compareTo(cwd) != 0) {
+				deleteFile(outputDir);
+				createDirectory(outputDir);
+			}
 		} catch (Exception ex) {
-
+			ex.printStackTrace();
 		}
 
         OWLScanner owlscanner = new OWLScanner(owlfile);
