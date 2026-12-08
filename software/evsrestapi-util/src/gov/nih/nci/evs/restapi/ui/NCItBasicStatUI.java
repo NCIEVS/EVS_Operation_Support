@@ -15,6 +15,8 @@ public class NCItBasicStatUI {
     static HashSet RETIRED_CONCEPTS = null;
     static String LABEL_FILE = "labels.txt";
     static {
+		NCItUtils.generateReports();
+
 		filenameMap = new HashMap();
 		filenameMap.put("Concept File", "labels.txt");
 		filenameMap.put("Axiom File", "axiom_ThesaurusInferred_forTS.txt");
@@ -36,7 +38,6 @@ public class NCItBasicStatUI {
 			}
 		}
 		System.out.println("Number of retired concepts: " + RETIRED_CONCEPTS.size());
-
 		createLabelFile();
 	}
 
