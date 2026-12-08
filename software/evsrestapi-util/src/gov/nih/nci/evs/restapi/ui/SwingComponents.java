@@ -507,6 +507,8 @@ public class SwingComponents {
 				String s = e.getActionCommand();
 				if (s.equals("Save")) {
 					JFileChooser chooser = new JFileChooser();
+					File defaultDirectory = new File(System.getProperty("user.dir"));
+					chooser.setCurrentDirectory(defaultDirectory);
 					int result = chooser.showOpenDialog(null);
 					if (result == JFileChooser.APPROVE_OPTION) {
 						File selected = chooser.getSelectedFile();
