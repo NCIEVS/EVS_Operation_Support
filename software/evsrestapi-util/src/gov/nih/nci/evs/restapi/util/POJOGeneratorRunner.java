@@ -95,11 +95,15 @@ public class POJOGeneratorRunner {
 	}
 
 	public void generate(Vector v) {
+		generate(null, v);
+	}
+
+	public void generate(String outputDir, Vector v) {
 	   if (v == null) return;
-
 	   POJOGenerator generator = new POJOGenerator();
-
-
+	   if (outputDir != null) {
+	   	   generator.setOutputDirectory(outputDir);
+	   }
 	   String line = null;
 	   String packagename = null;
 	   String classname = null;
@@ -108,8 +112,7 @@ public class POJOGeneratorRunner {
 	   int lcv = 0;
 	   packagename = (String) v.elementAt(lcv);
 	   lcv++;
-	   while (lcv < v.size())
-	   {
+	   while (lcv < v.size()) {
 		   line = (String) v.elementAt(lcv);
 		   if (line.length() == 0) {
 			   if (classname != null) {
@@ -176,12 +179,7 @@ public class POJOGeneratorRunner {
 		v.add("        return gson.toJson(this);");
 		v.add("	}");
         v.add("");
-/*
-		v.add("	public String toCSV() {");
-		v.add("        return " + "\"" + csv_str + "\";" );
-		v.add("	}");
-        v.add("");
-*/
+
         v.add("	public String escapeDoubleQuotes(String inputStr) {");
 		v.add("		char doubleQ = '\"';");
 		v.add("		StringBuffer buf = new StringBuffer();");

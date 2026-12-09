@@ -7,9 +7,14 @@ public class POJOGenerator
 {
 	public Vector import_statements = null;
 	public Vector additional_methods = null;
+	public String outputDir = System.getProperty("user.dir");
 
 	public POJOGenerator() {
 
+	}
+
+	public void setOutputDirectory(String dir) {
+		this.outputDir = dir;
 	}
 
 	public  void set_import_statements(Vector import_statements) {
@@ -134,7 +139,8 @@ public class POJOGenerator
     //classname|variablenames|outputfile
     public void generate(String packagename, String classname, Vector variable_types, Vector variable_names) {
         String outputfile = classname + ".java";
-		PrintWriter pw = openPrintWriter(outputfile);
+
+		PrintWriter pw = openPrintWriter(outputDir + File.separator + outputfile);
 
 		set_additional_methods(get_additional_methods());
 		set_import_statements(get_import_statements());
@@ -148,12 +154,6 @@ public class POJOGenerator
 		pw.println("import java.util.*;");
 		pw.println("import java.net.*;");
 
-/*
-		Vector import_vec = get_import_statements();
-		for (k=0; k<import_vec.size(); k++) {
-			pw.println((String) import_vec.elemetAt(k));
-		}
-*/
 		pw.println("");
 
 		if (import_statements != null) {
@@ -163,8 +163,6 @@ public class POJOGenerator
 			}
 		}
 		pw.println("");
-
-
 		pw.println("public class " + classname + " {");
 
 		// variable declaration
