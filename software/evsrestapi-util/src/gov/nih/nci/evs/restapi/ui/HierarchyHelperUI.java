@@ -73,7 +73,7 @@ public class HierarchyHelperUI {
         gbc.insets = new Insets(3, 3, 3, 3);
         panel.add(combobox_1, gbc);
         JButton btn_2 = new JButton("Generate");
-        btn_2.setEnabled(false);
+        //btn_2.setEnabled(false);
         gbc.gridx = 2;
         gbc.gridy = 2;
         gbc.insets = new Insets(3, 3, 3, 3);

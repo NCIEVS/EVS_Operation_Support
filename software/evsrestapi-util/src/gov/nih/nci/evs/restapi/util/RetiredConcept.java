@@ -23,7 +23,7 @@ public class RetiredConcept {
 
 	public void initialize() {
 		long ms = System.currentTimeMillis();
-		System.out.println(owlfile);
+		//System.out.println(owlfile);
 		owlscanner = new OWLScanner(owlfile);
 
 		Vector parent_child_vec = owlscanner.extractHierarchicalRelationships(owlscanner.get_owl_vec());
@@ -41,7 +41,7 @@ public class RetiredConcept {
 		checkRetiredCoceptStatus();
 
 		Vector w = extractDeprecatedConcepts();
-		Utils.dumpVector("Deprecated", w);
+		//Utils.dumpVector("Deprecated", w);
 		System.out.println("retired_concepts (HierarchyHelper): " + retired_concepts.size());
 		System.out.println("retired_concept_set (owlscanner): " + retired_concept_set.size());
 
@@ -69,7 +69,7 @@ public class RetiredConcept {
 	}
 
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-	boolean isRetired(String code) {
+	public boolean isRetired(String code) {
 		return retired_concepts.contains(code);
 	}
 
