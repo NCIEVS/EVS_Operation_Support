@@ -89,28 +89,7 @@ public class HierarchyHelperUI {
         gbc.gridy = 3;
         gbc.insets = new Insets(3, 3, 3, 3);
         panel.add(label_5, gbc);
-        btn_1.addActionListener(new ActionListener() {
-			public void actionPerformed(ActionEvent e) {
-				String s = e.getActionCommand();
-				if (s.equals("Browse")) {
-					try {
-						tf_1.setText("");
-						JFileChooser fileChooser = new JFileChooser();
-						fileChooser.setDialogTitle("Select Hierarchy Data File");
-						int userSelection = fileChooser.showOpenDialog(null);
-						if (userSelection == JFileChooser.APPROVE_OPTION) {
-							File fileToOpen = fileChooser.getSelectedFile();
-							String inputfile = fileToOpen.getAbsolutePath();
 
-							tf_1.setText(inputfile);
-							btn_2.setEnabled(true);
-						}
-					} catch (Exception ex) {
-
-					}
-				}
-			}
-        });
         btn_2.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
 				String s = e.getActionCommand();

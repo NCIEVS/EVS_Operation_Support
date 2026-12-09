@@ -189,8 +189,8 @@ public class SwingComponents {
 				if (s.equals("Browse")) {
 					JFileChooser fileChooser = new JFileChooser();
 					fileChooser.setDialogTitle(title);
-					File defaultDirectory = new File(System.getProperty("user.dir"));
-					fileChooser.setCurrentDirectory(defaultDirectory);
+					//File defaultDirectory = new File(System.getProperty("user.dir"));
+					//fileChooser.setCurrentDirectory(defaultDirectory);
 
                     if (extensionFilters != null) {
 						for (int i=0; i<extensionFilters.size(); i++) {
@@ -202,7 +202,8 @@ public class SwingComponents {
 								));
 						}
 					}
-
+					File defaultDirectory = new File(System.getProperty("user.dir"));
+					fileChooser.setCurrentDirectory(defaultDirectory);
 					int userSelection = fileChooser.showOpenDialog(null);
 					if (userSelection == JFileChooser.APPROVE_OPTION) {
 						File fileToOpen = fileChooser.getSelectedFile();
