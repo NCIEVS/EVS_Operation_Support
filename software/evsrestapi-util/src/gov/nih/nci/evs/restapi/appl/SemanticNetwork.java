@@ -1,13 +1,27 @@
 package gov.nih.nci.evs.restapi.appl;
 import gov.nih.nci.evs.restapi.util.*;
 import gov.nih.nci.evs.restapi.bean.*;
+import gov.nih.nci.evs.restapi.config.*;
 import java.io.*;
 import java.net.URI;
 import java.text.*;
 import java.util.*;
 
+/*
+sty_hier_data
+Activity|T052|Behavior|T053
+Activity|T052|Daily or Recreational Activity|T056
+*/
 
 public class SemanticNetwork {
+    static String SEMANTIC_TYPE_EXCEL_FILE = "v3Semantic_Types.xlsx";
+	static String NCIT_OWL = ConfigurationController.reportGenerationDirectory + File.separator + ConfigurationController.owlfile; //"ThesaurusInferred_forTS.owl";
+	static String HIERARCHY_FILE = ConfigurationController.reportGenerationDirectory + File.separator + ConfigurationController.hierfile; //"ThesaurusInferred_forTS.owl";
+	static String PROPERTY_FILE = ConfigurationController.reportGenerationDirectory + File.separator + ConfigurationController.propertyfile; //"ThesaurusInferred_forTS.owl";
+	static String ncit_sty_file = ConfigurationController.reportGenerationDirectory + File.separator + "parent_child_w_prop.txt";
+    static String SEMANTIC_TYPE_DATA_FILE = "STY_Model.txt";
+    static String sty_hier_data = "sty_hier_data.txt";
+
 //https://www.nlm.nih.gov/research/umls/licensedcontent/umlsarchives04.html
 //https://web.archive.org/web/20241127183822/https://lhncbc.nlm.nih.gov/semanticnetwork/SemanticNetworkArchive.html
 /*
@@ -15,6 +29,32 @@ public class SemanticNetwork {
 <td>2023AA</td>
 <td><a href="/web/20241127183822/https://lhncbc.nlm.nih.gov/semanticnetwork/download/sn_archive/2023AA.tgz"> SN_2023AA</a></td>
 */
+	public static void create_ncit_sty_file() {
+		File f = new File(ncit_sty_file);
+		if (!f.exists()) {
+			String datafile = HIERARCHY_FILE;
+			String propCodes = "P106";
+			String outputfile = DataAppender.run(datafile, propCodes);
+			System.out.println(outputfile + " generated.");
+		} else {
+			System.out.println(ncit_sty_file + " exists.");
+		}
+	}
+
+	public static void create_SEMANTIC_TYPE_DATA_FILE() {
+        String excelfile = SEMANTIC_TYPE_EXCEL_FILE;
+        int sheet_num = 0;
+        String textfile = ExcelExporter.run(excelfile, sheet_num);
+        System.out.println(textfile + " generated.");
+	}
+
+	public static void preprocessSTY() {
+		create_SEMANTIC_TYPE_DATA_FILE();
+		System.out.println("generateSemanticNetworkASCIITree ...");
+		generateSemanticNetworkASCIITree();
+		create_ncit_sty_file();
+	}
+
 
     public static void generateDynamicHTMLTree(String parent_child_file, String htmlfile) {
 		Vector parent_child_vec = Utils.readFile(parent_child_file);
@@ -88,13 +128,408 @@ public class SemanticNetwork {
 		w1 = new SortUtils().quickSort(w1);
 		w.addAll(w1);
 		Utils.saveToFile("STY_2023AA.txt", w);
+		generateDynamicHTMLTree(asciitreefile, "html_" + asciitreefile);
+	}
 
-		//generateDynamicHTMLTree(asciitreefile, "html_" + asciitreefile);
+	public static void getSemanticTypesInTree(String parent_child_file, String root) {
+		System.out.println("Step 1 ...");
+		HierarchyHelper hh = new HierarchyHelper(Utils.readFile(parent_child_file));
+		hh.printTree(root);
+		String propertyCodeStr = "P106";
+		System.out.println("Step 2 ...");
+
+		String outputfile = ncit_sty_file;
+        create_ncit_sty_file();
+
+        Vector v = Utils.readFile(outputfile);
+        System.out.println("v: " + v.size());
+        HashMap hmap = new HashMap();
+        try {
+			for (int i=1; i<v.size(); i++) {
+				String line = (String) v.elementAt(i);
+				//System.out.println(line);
+				Vector u = StringUtils.parseData(line, '\t');
+				hmap.put((String) u.elementAt(0), (String) u.elementAt(2));
+			}
+		} catch (Exception ex) {
+			ex.printStackTrace();
+		}
+		String asciitree = root + "_tree.txt";
+		System.out.println("Step 3 ...");
+		System.out.println("Modifying tree ...");
+		//Conceptual Entity (C20181)
+		Vector w = new Vector();
+        v = Utils.readFile(asciitree);
+        System.out.println("v: " + v.size());
+        for (int i=0; i<v.size(); i++) {
+			String line = (String) v.elementAt(i);
+			String code = getCode(line);
+			String stys = (String) hmap.get(code);
+			w.add(line + "\t" + stys);
+		}
+		Utils.saveToFile("sty_" + asciitree, w);
+		System.out.println("sty_" + asciitree + " generated.");
+	}
+
+	public static String getCode(String displayName) {
+		int n = displayName.lastIndexOf("(");
+		String code = displayName.substring(n+1, displayName.length()-1);
+		//System.out.println(displayName + " --> " + code);
+		return code;
+	}
+
+    public static void run(String datafile, String propertyCodeStr, String outputfile) {
+		DataAppender.run(datafile, propertyCodeStr, outputfile);
+	}
+
+	//Semantic Type Label	Semantic Type Code	SCN
+    //Entity	T071	A
+ 	public static HashMap generateSCN2CodeMap(String styfile) { //sty_terry.txt
+		HashMap hmap = new HashMap();
+		Vector v = Utils.readFile(styfile);
+		for (int i=1; i<v.size(); i++) {
+			String line = (String) v.elementAt(i);
+			Vector u = StringUtils.parseData(line, '\t');
+			hmap.put((String) u.elementAt(2), (String) u.elementAt(1));
+		}
+	    return hmap;
+	}
+
+	public static HashMap generateCode2SCNMap(String styfile) { //sty_terry.txt
+		HashMap hmap = new HashMap();
+		Vector v = Utils.readFile(styfile);
+		for (int i=1; i<v.size(); i++) {
+			String line = (String) v.elementAt(i);
+			Vector u = StringUtils.parseData(line, '\t');
+			hmap.put((String) u.elementAt(1), (String) u.elementAt(2));
+		}
+	    return hmap;
+	}
+
+	public static Vector generateStyHierarchyData(String styfile) { //sty_terry.txt
+		HashMap scn2CodeMap = generateSCN2CodeMap(styfile);
+		HashMap code2LabelMap = generateCode2LabelMap(styfile);
+		Iterator it = scn2CodeMap.keySet().iterator();
+		Vector w = new Vector();
+		while (it.hasNext()) {
+			String scn = (String) it.next();
+			String code = (String) scn2CodeMap.get(scn);
+			String label = (String) code2LabelMap.get(code);
+			String parent_scn = null;
+			String parent_label = null;
+			String parent_code = null;
+			int n = scn.lastIndexOf("."); //A1.1.3.1.1
+			if (n == -1) {
+				System.out.println("scn: " + scn);
+				if (scn.length() == 2) {
+					parent_scn = scn.substring(0, 1);
+					parent_code =  (String) scn2CodeMap.get(parent_scn);
+					parent_label = (String) code2LabelMap.get(parent_code);
+				} else if (scn.length() == 1) {
+					parent_label = "Root";
+					parent_code = "root";
+				}
+			} else {
+				parent_scn = scn.substring(0, n);
+				parent_code = (String) scn2CodeMap.get(parent_scn);
+				parent_label = (String) code2LabelMap.get(parent_code);
+			}
+			w.add(parent_label + "|" + parent_code + "|" + label+ "|" + code);
+		}
+		return new SortUtils().quickSort(w);
+	}
+
+	public static HashMap generateCode2LabelMap(String styfile) { //sty_terry.txt
+		HashMap hmap = new HashMap();
+		Vector v = Utils.readFile(styfile);
+		for (int i=1; i<v.size(); i++) {
+			String line = (String) v.elementAt(i);
+			Vector u = StringUtils.parseData(line, '\t');
+			hmap.put((String) u.elementAt(1), (String) u.elementAt(0));
+		}
+	    return hmap;
+	}
+
+	public static HashMap generateLabel2CodeMap(String styfile) { //sty_terry.txt
+		HashMap hmap = new HashMap();
+		Vector v = Utils.readFile(styfile);
+		for (int i=1; i<v.size(); i++) {
+			String line = (String) v.elementAt(i);
+			Vector u = StringUtils.parseData(line, '\t');
+			hmap.put((String) u.elementAt(0), (String) u.elementAt(1));
+		}
+	    return hmap;
+	}
+
+	static String styfile = "sty_terry_v2.txt"; // extracted from the first three columns of Terry's spreadsheet (xlsx).
+
+	public static void generateSemanticNetworkASCIITree() {
+	    Vector w = generateStyHierarchyData(styfile);
+	    Utils.saveToFile("sty_hier_data.txt", w);
+	    System.out.println("sty_hier_data.txt generated.");
+        HierarchyHelper hh = new HierarchyHelper(Utils.readFile("sty_hier_data.txt"));
+        System.out.println("Print tree ...");
+        hh.printTree("root");
+        Vector v = Utils.readFile("root_tree.txt");
+        v.add(0, "Semantic Network (2023AA)");
+        String removedElement = (String) v.remove(1);
+        Utils.saveToFile("sty_2023aa.txt", v);
+	}
+
+
+	public static String qa(Vector ncit_parent_child_vec, Vector ncit_sty_vec, Vector sty_parent_child_vec) {
+
+		Vector outputVec = new Vector();
+		outputVec.add("Parent Label\tParent Code\tChild Label\tChild Code\tChild Definition\tParent STY\tParent STY Definition\tChild STY\tChild STY Definition\tParent STY Ancestor(s)");
+
+		HashMap styMap = new HashMap();
+		for (int i=0; i<ncit_sty_vec.size(); i++) {
+			String line = (String) ncit_sty_vec.elementAt(i);
+			//Code	Label	Semantic Type(s)
+			Vector u = StringUtils.parseData(line, '\t');
+			styMap.put((String) u.elementAt(0), line);
+		}
+
+		HashMap styDefMap = loadSTYDefinitions();
+		HashMap ncitDefMap = loadNCIDEFINITIONs();
+		HashMap sty_code2LabelMap = generateCode2LabelMap(styfile);
+
+		RetiredConceptUtils retiredConceptUtils = new RetiredConceptUtils(PROPERTY_FILE);
+        HashMap label2CodeMap = generateLabel2CodeMap(styfile);
+		HashMap ncit_code2StyMap = new HashMap();
+		//C85525	1+ Score	Classification
+		for (int i=0; i<ncit_sty_vec.size(); i++) {
+			String line = (String) ncit_sty_vec.elementAt(i);
+			Vector u = StringUtils.parseData(line, '\t');
+			ncit_code2StyMap.put((String) u.elementAt(0), (String) u.elementAt(2));
+		}
+		HierarchyHelperV2 sty_hh = new HierarchyHelperV2(sty_parent_child_vec);
+
+		HashMap sty_label2CodeMap = generateLabel2CodeMap(SEMANTIC_TYPE_DATA_FILE);
+		Utils.dumpHashMap(styfile, sty_label2CodeMap);
+
+		int error_knt = 0;
+        Vector w = new Vector();
+		for (int i=0; i<ncit_parent_child_vec.size(); i++) {
+			String line = (String) ncit_parent_child_vec.elementAt(i);
+			Vector u = StringUtils.parseData(line, '|');
+			String parent_label = (String) u.elementAt(0);
+			String child_label = (String) u.elementAt(2);
+			String parent_code = (String) u.elementAt(1);
+			String child_code = (String) u.elementAt(3);
+
+			if (!retiredConceptUtils.isRetired(parent_code) && !retiredConceptUtils.isRetired(child_code)) {
+				String parent_sty_str = (String) ncit_code2StyMap.get(parent_code);
+				String child_sty_str = (String) ncit_code2StyMap.get(child_code);
+				Vector child_stys = StringUtils.parseData(child_sty_str, '|');
+				Vector parent_stys = StringUtils.parseData(parent_sty_str, '|');
+
+				if (child_stys.size() == 1 && parent_stys.size() == 1) {
+					String childSty = (String) child_stys.elementAt(0);
+					String parentSty = (String) parent_stys.elementAt(0);
+					String child_sty = (String) label2CodeMap.get(childSty);
+					String parent_sty = (String) label2CodeMap.get(parentSty);
+					Vector anscestors = sty_hh.getAncestorCodes(parent_sty);
+					String child_def = (String) ncitDefMap.get(child_code);
+
+					boolean flag = anscestors.removeElement("root");
+
+					if (anscestors.contains(child_sty)) {
+						error_knt++;
+						//System.out.println(line);
+						w.add("(" + error_knt + ") " + line);
+						Vector w1 = new Vector();
+						w.add("\tChild Definition: " + child_def);
+						w.add("\tParent STY data: " + (String) styMap.get(parent_code));
+						w.add("\t\tParent STY (code): " + parentSty + " (" + parent_sty + ")");
+						w.add("\t\tParent STY Definition: " + (String) styDefMap.get(parent_sty));
+						w.add("\tChild STY data: " +(String) styMap.get(child_code));
+						w.add("\t\tChild STY (code): " + childSty + " (" + child_sty + ")");
+						w.add("\t\tChild STY Definition: " + (String) styDefMap.get(child_sty));
+						//w.add("\tAncestors of " + parent_sty + " (according to Semantic Network (version 2033aa):");
+						StringBuffer buf = new StringBuffer();
+						for (int k=0; k<anscestors.size(); k++) {
+							String s_code = (String) anscestors.elementAt(k);
+							String s_label = (String) sty_code2LabelMap.get(s_code);
+							buf.append(s_label + " (" + s_code + ")").append(";");
+						}
+						String anscestorStr = buf.toString();
+						if (anscestorStr.length() > 0) {
+							anscestorStr = anscestorStr.substring(0, anscestorStr.length()-1);
+						}
+
+						w.add("\tAncestors of " + parent_sty + " (according to Semantic Network (version 2033aa): " + anscestorStr);
+//		outputVec.add("Parent Label\tParent Code\tChild Label\tChild Code\tParent STY\tParent STY Definition\tChild STY\tChild STY Definition\tParent STY Ancestor(s)";
+						line = line.replace("|", "\t");
+						line = line + "\t" +  child_def + "\t" +  parentSty + " (" + parent_sty + ")" + "\t" + (String) styDefMap.get(parent_sty) + "\t"
+						                   +  childSty + " (" + child_sty + ")" + "\t" + (String) styDefMap.get(child_sty)
+						                   + "\t" + anscestorStr;
+						outputVec.add(line);
+					}
+				}
+			}
+		}
+		System.out.println("Number of conflicting STYs: " + error_knt);
+		Utils.saveToFile("Inconsistent_sty_assignments.txt", w);
+		String outputfile = "sty_report.txt";
+		Utils.saveToFile(outputfile, outputVec);
+		return outputfile;
+	}
+
+	public static HashMap loadSTYDefinitions() {
+		HashMap hmap = new HashMap();
+		Vector v = Utils.readFile(SEMANTIC_TYPE_DATA_FILE);
+
+		System.out.println("loadSTYDefinitions: " + v.size());
+
+		for (int i=1; i<v.size(); i++) {
+			String line = (String) v.elementAt(i);
+			if (line.endsWith("\t")) {
+				line = line.substring(0, line.length()-1);
+			}
+			Vector u = StringUtils.parseData(line, '\t');
+			//Utils.dumpVector(line, u);
+			hmap.put((String) u.elementAt(1), (String) u.elementAt(u.size()-1));
+		}
+		Utils.dumpHashMap(SEMANTIC_TYPE_DATA_FILE, hmap);
+	    return hmap;
+
+	}
+
+    public static HashMap loadNCIDEFINITIONs() {
+		Vector v = Utils.readFile(PROPERTY_FILE);
+		HashMap hmap = new HashMap();
+		for (int i=0; i<v.size(); i++) {
+			String line = (String) v.elementAt(i);
+			if (line.indexOf("|P97|") != -1) {
+				Vector u = StringUtils.parseData(line, '|');
+				hmap.put((String) u.elementAt(0), (String) u.elementAt(2));
+			}
+		}
+		return hmap;
+	}
+
+	//What do you think of grouping concepts by sty and including the definition of the sty as well as the definition of the concept and the parent term with parent stys?
+	public static String generateSTYGroupingTable() {
+		Vector output_vec = new Vector();
+		Vector outputVec = new Vector();
+		output_vec.add("STY\tSTY Label\tConcept Label\tConcept Code\tConcept Definition\tParent Concept Label\tParent Concept Code\tParent Concept Definition\tParent STY Label\tParent STY\tParent STY Definition");
+        Vector ncit_parent_child_vec = Utils.readFile(HIERARCHY_FILE);
+		HashMap styMap = new HashMap();
+		Vector ncit_sty_vec = Utils.readFile(ncit_sty_file);
+		for (int i=0; i<ncit_sty_vec.size(); i++) {
+			String line = (String) ncit_sty_vec.elementAt(i);
+			//Code	Label	Semantic Type(s)
+			Vector u = StringUtils.parseData(line, '\t');
+			styMap.put((String) u.elementAt(0), line);
+		}
+		Vector sty_parent_child_vec = Utils.readFile(sty_hier_data);
+
+		HashMap styDefMap = loadSTYDefinitions();
+		HashMap ncitDefMap = loadNCIDEFINITIONs();
+		HashMap sty_code2LabelMap = generateCode2LabelMap(styfile);
+
+		RetiredConceptUtils retiredConceptUtils = new RetiredConceptUtils(PROPERTY_FILE);
+
+		HashMap ncit_code2StyMap = new HashMap();
+		//C85525	1+ Score	Classification
+		for (int i=0; i<ncit_sty_vec.size(); i++) {
+			String line = (String) ncit_sty_vec.elementAt(i);
+			Vector u = StringUtils.parseData(line, '\t');
+			ncit_code2StyMap.put((String) u.elementAt(0), (String) u.elementAt(2));
+		}
+		HierarchyHelperV2 sty_hh = new HierarchyHelperV2(sty_parent_child_vec);
+
+		HashMap label2CodeMap = generateLabel2CodeMap(SEMANTIC_TYPE_DATA_FILE);
+
+		int error_knt = 0;
+        Vector w = new Vector();
+		for (int i=0; i<ncit_parent_child_vec.size(); i++) {
+			String line = (String) ncit_parent_child_vec.elementAt(i);
+			Vector u = StringUtils.parseData(line, '|');
+			String parent_label = (String) u.elementAt(0);
+			String child_label = (String) u.elementAt(2);
+			String parent_code = (String) u.elementAt(1);
+			String child_code = (String) u.elementAt(3);
+
+			if (!retiredConceptUtils.isRetired(parent_code) && !retiredConceptUtils.isRetired(child_code)) {
+				String parent_sty_str = (String) ncit_code2StyMap.get(parent_code);
+				String child_sty_str = (String) ncit_code2StyMap.get(child_code);
+				Vector child_stys = StringUtils.parseData(child_sty_str, '|');
+				Vector parent_stys = StringUtils.parseData(parent_sty_str, '|');
+
+				if (child_stys.size() == 1 && parent_stys.size() == 1) {
+					String childSty = (String) child_stys.elementAt(0);
+					String parentSty = (String) parent_stys.elementAt(0);
+					String child_sty = (String) label2CodeMap.get(childSty);
+					String parent_sty = (String) label2CodeMap.get(parentSty);
+					Vector anscestors = sty_hh.getAncestorCodes(parent_sty);
+					String parent_def = (String) ncitDefMap.get(parent_code);
+					String child_def = (String) ncitDefMap.get(child_code);
+
+
+					boolean flag = anscestors.removeElement("root");
+
+					if (anscestors.contains(child_sty)) {
+						error_knt++;
+						w.add("(" + error_knt + ") " + line);
+
+//		outputVec.add("STY\tSTY Label\tSTY Definition\tConcept Label\tConcept Code\tConcept Definition\tParent Concept Label\tParent Concept Code\tParent Concept Definition\tParent STY Label\tParent STY\tParent STY Definition");
+
+
+						String sty = child_sty;
+						String sty_label = childSty;
+						String sty_def = (String) styDefMap.get(sty);
+						String label = child_label;
+						String code = child_code;
+						String def = child_def;
+						//parent_label
+						//parent_code
+						//parent_def
+						//parentSty
+						//parent_str
+						String parent_sty_def = (String) styDefMap.get(parent_sty);
+						line = sty + "\t" + sty_label
+						                  + "\t" + sty_def
+						                  + "\t" + sty_label
+						                  + "\t" + label
+						                  + "\t" + code
+						                  + "\t" + def
+						                  + "\t" + parent_label
+						                  + "\t" + parent_code
+						                  + "\t" + parent_def
+						                  + "\t" + parentSty
+						                  + "\t" + parent_sty
+						                  + "\t" + parent_sty_def;
+						outputVec.add(line);
+					}
+				}
+			}
+		}
+		System.out.println("Number of conflicting STYs: " + error_knt);
+		outputVec = new SortUtils().quickSort(outputVec);
+		output_vec.addAll(outputVec);
+		Utils.saveToFile("sty_report_v2.txt", output_vec);
+
+		HashSet sty_hset = new HashSet();
+		for (int k=0; k<outputVec.size(); k++) {
+			String t = (String) outputVec.elementAt(k);
+			Vector u = StringUtils.parseData(t, '\t');
+			String sty = (String) u.elementAt(0);
+			if (!sty_hset.contains(sty)) {
+				sty_hset.add(sty);
+			}
+		}
+		System.out.println("Number of distinct STYs: " + sty_hset.size());
+		return "sty_report_v2.txt";
 	}
 
 	public static void main(String[] args) {
-		String dir = args[0];
-		run(dir);
+		String ncit_parent_child = HIERARCHY_FILE;
+		String sty_hier_data = "sty_hier_data.txt";
+		String ncit_sty_file = "propCodes_parent_child.txt";
+		qa(Utils.readFile(ncit_parent_child), Utils.readFile(ncit_sty_file), Utils.readFile(sty_hier_data));
+		generateSTYGroupingTable();
 	}
 
 }
