@@ -158,9 +158,9 @@ public class DataAppender {
 				String t = "";
 				if (v1 != null) {
 					t = Utils.vector2DelimitedString(v1);
-					appended_data = appended_data + "\t" + t;
+					appended_data = appended_data + t;
 				} else {
-					appended_data = appended_data + "\t";
+					appended_data = appended_data;
 				}
 			}
 			w.add(line + "\t" + appended_data);
@@ -229,26 +229,29 @@ public class DataAppender {
 		}
 	}
 
-
-	public static void main(String[] args) {
-		String datafile = args[0];
-		HashMap code2LabelMap = createCode2LabelMap(datafile);
+	public static String run(String datafile, String propCodes) {
 		char delim = '|';
-		String propCodes = args[1];
 		Vector w1 = StringUtils.parseData(propCodes, '|');
 		Vector propCode_vec = new Vector();
+		int n = datafile.lastIndexOf(".");
+		String outputfile = datafile.substring(0, n) + "_w_prop.txt";
 		for (int i=0; i<w1.size(); i++) {
 			String s = (String) w1.elementAt(i);
 			propCode_vec.add(s);
 		}
-
-		String outputfile = "prop_values_" + datafile;
-		System.out.println("outputfile: " + outputfile);
+        HashMap code2LabelMap = createCode2LabelMap(datafile);
 		String heading = "Code\tLabel\tSemantic Type(s)";
 		append(code2LabelMap, propCode_vec, outputfile, heading);
         Vector w = Utils.readFile(outputfile);
         boolean skipHeading = true;
         w = sortBy(w, '\t', 1, skipHeading);
         Utils.saveToFile(outputfile, w);
+        return outputfile;
+	}
+
+	public static void main(String[] args) {
+		String datafile = args[0]; //hierarchy_data
+		String propCodes = args[1]; //P106 Semantic_Type
+		run(datafile, propCodes);
 	}
 }
