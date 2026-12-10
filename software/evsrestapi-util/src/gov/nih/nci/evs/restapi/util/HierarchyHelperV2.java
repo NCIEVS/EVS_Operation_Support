@@ -932,7 +932,7 @@ public class HierarchyHelperV2 implements Serializable {
     public void printTree(String root) {
 		Vector v = get_transitive_closure_v4(root);
 		if (v.size() == 0) return;
-		HierarchyHelper hh = new HierarchyHelper(v);
+		HierarchyHelperV2 hh = new HierarchyHelperV2(v);
 		PrintWriter pw = null;
 		String outputfile = root + "_tree.txt";
 		try {
@@ -951,7 +951,7 @@ public class HierarchyHelperV2 implements Serializable {
 	}
 
     public static void printTree(Vector parent_child_vec, String outputfile) {
-		HierarchyHelper hh = new HierarchyHelper(parent_child_vec);
+		HierarchyHelperV2 hh = new HierarchyHelperV2(parent_child_vec);
 		PrintWriter pw = null;
 		try {
 			pw = new PrintWriter(outputfile, "UTF-8");
@@ -1074,7 +1074,7 @@ public class HierarchyHelperV2 implements Serializable {
 		//Utils.saveToFile(heirdata, w);
 		System.out.println("Printing tree...");
 
-		HierarchyHelper hh = new HierarchyHelper(w);
+		HierarchyHelperV2 hh = new HierarchyHelperV2(w);
 		PrintWriter pw = null;
 		String asciitreefile = "tree_" + filename;
 		try {
@@ -1169,7 +1169,7 @@ public class HierarchyHelperV2 implements Serializable {
 	}
 
     public static void printPathToRoots(Vector parent_child_vec, String code, String outputfile) {
-		HierarchyHelper hh = new HierarchyHelper(parent_child_vec);
+		HierarchyHelperV2 hh = new HierarchyHelperV2(parent_child_vec);
 		PrintWriter pw = null;
 		if (outputfile == null) {
 			outputfile = "path_to_roots_" + code + ".txt";
@@ -1190,7 +1190,7 @@ public class HierarchyHelperV2 implements Serializable {
 	}
 
 	public static boolean valiateTree(Vector parent_child_vec) {
-		HierarchyHelper hh = new HierarchyHelper(parent_child_vec);
+		HierarchyHelperV2 hh = new HierarchyHelperV2(parent_child_vec);
 		HashSet nodes = new HashSet();
 
 		for (int i=0; i<parent_child_vec.size(); i++) {
@@ -1247,7 +1247,7 @@ public class HierarchyHelperV2 implements Serializable {
 
     public static void main(String[] args) {
 		Vector v = Utils.readFile("tvs_rel.txt");
-		HierarchyHelper test = new HierarchyHelper(v, 1);
+		HierarchyHelperV2 test = new HierarchyHelperV2(v, 1);
 		Vector roots = test.getRoots();
 		Utils.dumpVector("roots", roots);
 		Vector leaves = test.getLeaves();
