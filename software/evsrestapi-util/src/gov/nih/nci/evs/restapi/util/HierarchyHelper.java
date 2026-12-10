@@ -1237,6 +1237,7 @@ public class HierarchyHelper implements Serializable {
 		return true;
 	}
 
+    //12102026
     public Vector getAncestorCodes(String code) {
 		boolean traverseDown = false;
 		Vector v = getTransitiveClosure(code, traverseDown);
