@@ -1245,6 +1245,13 @@ public class HierarchyHelper implements Serializable {
 		return v;
 	}
 
+    public Vector get_AncestorCodes(String code) {
+		boolean traverseDown = false;
+		Vector v = getTransitiveClosure(code, traverseDown);
+		String removed = (String) v.remove(0);
+		return v;
+	}
+
     public static void main(String[] args) {
 		Vector v = Utils.readFile("tvs_rel.txt");
 		HierarchyHelper test = new HierarchyHelper(v, 1);
