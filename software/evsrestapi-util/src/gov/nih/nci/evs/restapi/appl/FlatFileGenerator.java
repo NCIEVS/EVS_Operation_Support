@@ -86,6 +86,10 @@ public class FlatFileGenerator {
 
     static String CONCEPT_MEMBESHIP_FILE = "concept_membership_results.txt";
 
+    public FlatFileGenerator() {
+
+	}
+
     public FlatFileGenerator(String serviceUrl, String named_graph, String username, String password) {
 		this.serviceUrl = serviceUrl;
     	this.named_graph = named_graph;

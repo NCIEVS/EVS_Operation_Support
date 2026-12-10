@@ -10,10 +10,11 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 public class ReflectionUtils {
-    private final Field[] fields;
-    private final Method[] methods;
-    private final Constructor<?>[] constructors;
-    private final Object object;
+	private Class objectClass = null; // = object.getClass();
+    private Field[] fields = null;
+    private Method[] methods = null;
+    private Constructor<?>[] constructors;
+    private Object object = null;
 
     public static Object instantiateClassByName(String className) {
 		Object instance = null;
@@ -28,7 +29,8 @@ public class ReflectionUtils {
 
     public ReflectionUtils(final Object object) {
         this.object = object;
-        final var objectClass = object.getClass();
+        this.objectClass = object.getClass();
+        //final var objectClass = object.getClass();
         this.fields = objectClass.getDeclaredFields();
         this.methods = objectClass.getDeclaredMethods();
         this.constructors = objectClass.getConstructors();
@@ -36,13 +38,37 @@ public class ReflectionUtils {
     }
 
     public ReflectionUtils(final String className) {
-        this.object = instantiateClassByName(className);
-        final var objectClass = object.getClass();
-        this.fields = objectClass.getDeclaredFields();
-        this.methods = objectClass.getDeclaredMethods();
-        this.constructors = objectClass.getConstructors();
-        Arrays.stream(fields).forEach(f -> f.setAccessible(true));
+		try {
+        	this.object = instantiateClassByName(className);
+			this.objectClass = object.getClass();
+			this.fields = objectClass.getDeclaredFields();
+			this.methods = objectClass.getDeclaredMethods();
+			this.constructors = objectClass.getConstructors();
+			Arrays.stream(fields).forEach(f -> f.setAccessible(true));
+		} catch (Exception ex) {
+			ex.printStackTrace();
+		}
     }
+
+    public static void run(final String className) {
+		ReflectionUtils utils = new ReflectionUtils(className);
+		Vector w = new Vector();
+		String class_name = utils.getClassName();
+		w.add("Class Name: " + class_name);
+		w.add("Methods: ");
+		Vector v = utils.getMethodNames();
+        for (int i=0; i<v.size(); i++) {
+			String t = (String) v.elementAt(i);
+			w.add("Method Name: " + t);
+		}
+		v = utils.getFieldNames();
+        for (int i=0; i<v.size(); i++) {
+			String t = (String) v.elementAt(i);
+			w.add("Field Name: " + t);
+		}
+		Utils.saveToFile(class_name + ".txt", w);
+		Utils.dumpVector(class_name + ".txt", w);
+	}
 
     ////////////////////////////////////////////////////////////////////////////////
     private static String getConstructorSimpleName(final Constructor<?> c) {
@@ -237,4 +263,9 @@ public class ReflectionUtils {
 		out.println("	}");
 		out.println("}");
     }
+
+    public static void main(String[] args) {
+		String pathName = args[0];
+		run(pathName);
+	}
 }
