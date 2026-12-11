@@ -702,6 +702,26 @@ public class SwingComponents {
 		model.setRowCount(0);
 	}
 
+    private static String[] generate_NCIT_release_schedule(String tier, boolean monthlyOnly) {
+        Vector v = NCItReleaseSchedule.getReleaseSchedule(tier, monthlyOnly);
+        String delim_columns = "3";
+        char delim = '|';
+        v = DelimitedDataExtractor.extract(v, delim_columns, delim);
+        v = StringUtils.removeDuplicates(v);
+        Object[] objArray = v.toArray();
+        String[] a = new String[objArray.length];
+        for (int i=0; i<objArray.length; i++) {
+			Object obj = objArray[i];
+			a[i] = (String) obj;
+		}
+        return a;
+	}
+
+	public static JComboBox createNamedGraphComboBox(String tier, boolean monthlyOnly) {
+        String[] namedGraphs = generate_NCIT_release_schedule(tier, monthlyOnly);
+		JComboBox comboxBox = new JComboBox(namedGraphs);
+		return comboxBox;
+	}
 
     public static void main(String[] args) {
         JFrame frame = new JFrame("Tree");

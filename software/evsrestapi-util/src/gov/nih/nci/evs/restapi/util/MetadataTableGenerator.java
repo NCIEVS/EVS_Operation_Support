@@ -78,9 +78,9 @@ public class MetadataTableGenerator {
 
 	}
 
-	public void generateHTML(String filename) {
+	public String generateHTML(String filename) {
 		Vector v = Utils.readFile(filename);
-		HTMLTable.generate(v);
+		return HTMLTable.generate(v);
 	}
 
 	public void generate(String outputfile) {
