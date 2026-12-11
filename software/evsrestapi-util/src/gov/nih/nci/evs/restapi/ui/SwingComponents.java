@@ -688,9 +688,11 @@ public class SwingComponents {
 		DefaultTableModel tableModel = (DefaultTableModel) table.getModel();
 		int num_rows = data.length;
 		int num_cols = data[0].length;
+		System.out.println("number of rows: " + num_rows);
+		System.out.println("number of cols: " + num_cols);
 		for (int i=0; i<num_rows; i++) {
 			Object[] objs = new Object[num_cols];
-			for (int j=0; j<objs.length; j++) {
+			for (int j=0; j<num_cols; j++) {
 				objs[j] = data[i][j];
 			}
 			tableModel.addRow(objs);
