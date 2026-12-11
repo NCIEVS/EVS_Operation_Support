@@ -530,13 +530,15 @@ public class SwingComponents {
         return scrollPane;
 	}
 
-	public static JScrollPane createTableScrollPane(String filename, boolean heading) {
+	public static JTable createJTable(String filename, boolean heading) {
 		String[] columnNames = JTableMaker.getColumnNames(filename, heading);
 		String[][] data = JTableMaker.loadTableData(filename, heading);
 		JTable table = new JTable(data, columnNames);
-		//Container contentPane = getContentPane();
+		return table;
+	}
+
+	public static JScrollPane createTableScrollPane(JTable table) {
 		JScrollPane scrollPane = new JScrollPane(table);
-        //contentPane.add(scrollPane, "Center");
         return scrollPane;
 	}
 
