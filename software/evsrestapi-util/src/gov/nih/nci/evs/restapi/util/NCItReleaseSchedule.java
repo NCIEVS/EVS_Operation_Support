@@ -11,15 +11,15 @@ public class NCItReleaseSchedule {
 
 	static int PORT = 3030;
 
-	static String DEV_TIER = "DEV";
-	static String QA_TIER = "QA";
-	static String STAGE_TIER = "STAGE";
-	static String PROD_TIER = "PROD";
+	public static String DEV_TIER = "DEV";
+	public static String QA_TIER = "QA";
+	public static String STAGE_TIER = "STAGE";
+	public static String PROD_TIER = "PROD";
 
-	static String DEV_SVR = "d2175";
-	static String QA_SVR = "q294";
-	static String STAGE_SVR = "s308";
-	static String PROD_SVR = "p335";
+	public static String DEV_SVR = "d2175";
+	public static String QA_SVR = "q294";
+	public static String STAGE_SVR = "s308";
+	public static String PROD_SVR = "p335";
 
 	static String[] SERVERS = new String[] {DEV_SVR, QA_SVR, STAGE_SVR, PROD_SVR};
 
@@ -256,6 +256,15 @@ public class NCItReleaseSchedule {
         return buf.toString();
 	}
 
+	public static Vector getReleaseSchedule(int year, String tier, boolean monthlyOnly) {
+        return run(year, tier, monthlyOnly);
+	}
+
+	public static Vector getReleaseSchedule(String tier, boolean monthlyOnly) {
+		int year = DateUtils.getCurrentYear();
+        return run(year, tier, monthlyOnly);
+	}
+
 	public static void main(String[] args) {
 		String yearStr = args[0];
 		int year = Integer.parseInt(yearStr);
@@ -266,6 +275,6 @@ public class NCItReleaseSchedule {
 			monthlyOnly = false;
 		}
         Vector v = run(year, tier, monthlyOnly);
-        Utils.saveToFile("NICT_release_schedule_" + year + ".txt", v);
+        Utils.saveToFile("NCIT_release_schedule_" + year + ".txt", v);
 	}
 }
