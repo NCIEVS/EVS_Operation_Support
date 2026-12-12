@@ -79,7 +79,7 @@ JScrollPane.HORIZONTAL_SCROLLBAR_NEVER
 			}
 			String s = buf.toString();
 			s = s.substring(0, s.length()-1);
-			if (!s.startsWith("null" + delim)) {
+			if (s.length() > 0 && !s.startsWith("null" + delim)) {
 				w.add(s);
 			}
 		}
