@@ -222,6 +222,9 @@ public class ConfigurationController {
 		}
 	}
 
+    public static String getPropertyValue(String key) {
+		return properties.getProperty(key);
+	}
 }
 
 
