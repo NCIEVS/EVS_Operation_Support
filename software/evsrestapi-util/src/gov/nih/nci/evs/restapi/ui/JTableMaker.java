@@ -67,6 +67,25 @@ JScrollPane.HORIZONTAL_SCROLLBAR_NEVER
 		return loadTableData(filename, heading);
 	}
 
+    public static void saveTableData(String filename, String[][] data, char delim) {
+        Vector w = new Vector();
+        int num_row = data.length;
+        for (int i=0; i<num_row; i++) {
+			int num_col = data[i].length;
+			StringBuffer buf = new StringBuffer();
+			for (int j=0; j<num_col; j++) {
+				String t = data[i][j];
+				buf.append(t).append(delim);
+			}
+			String s = buf.toString();
+			s = s.substring(0, s.length()-1);
+			if (!s.startsWith("null" + delim)) {
+				w.add(s);
+			}
+		}
+        Utils.saveToFile(filename, w);
+	}
+
     public static String[][] loadTableData(String filename, boolean heading) {
 		Vector v = Utils.readFile(filename);
 		String firstLn = (String) v.elementAt(0);
