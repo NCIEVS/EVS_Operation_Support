@@ -96,7 +96,6 @@ public class HierarchyHelper implements Serializable {
         initialize(v, format);
 	}
 
-
     public HierarchyHelper(Vector v, int format) {
 		long ms = System.currentTimeMillis();
         this.rel_vec = v;
@@ -108,9 +107,12 @@ public class HierarchyHelper implements Serializable {
 		this.INDENT = indent;
 	}
 
-
 	public void set_show_code(boolean bool) {
 		this.show_code = bool;
+	}
+
+    public Vector get_rel_vec() {
+		return this.rel_vec;
 	}
 
 	public HashMap get_parent2childcodesMap() {
@@ -1258,6 +1260,11 @@ public class HierarchyHelper implements Serializable {
         	labels[k] = (String) w.elementAt(k);
         }
         return labels;
+	}
+
+    public Vector getEmbeddedHierarchyData(String root, HashSet nodeSet) {
+		EmbeddedHierarchy eh = new EmbeddedHierarchy(this.rel_vec);
+		return eh.getEmbeddedHierarchy(root, nodeSet);
 	}
 
     public static void main(String[] args) {

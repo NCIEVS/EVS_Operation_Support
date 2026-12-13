@@ -113,6 +113,10 @@ public class HierarchyHelperV2 implements Serializable {
 		this.show_code = bool;
 	}
 
+    public Vector get_rel_vec() {
+		return this.rel_vec;
+	}
+
 	public HashMap get_parent2childcodesMap() {
 		return _parent2childcodesMap;
 	}
