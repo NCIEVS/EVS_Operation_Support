@@ -107,6 +107,26 @@ public class TreeDrawer {
         title = "hierarchy" + "_" + root;
         Utils.saveToFile(title + ".txt", w);
         PolyHierarchy.generateDynamicHTMLTree(title + ".txt");
+	}
+
+	public static void run(String root) {
+		Vector w = generateHierarchyData(root, false);
+        Vector v = Utils.readFile(root + "_tree.txt");
+        int maxLevel = 0;
+        for (int i=0; i<v.size(); i++) {
+			String line = (String) v.elementAt(i);
+			int level = findLevel(line);
+			if (level > maxLevel) {
+				maxLevel = level;
+			}
+		}
+
+        String htmltreefile = DynamicTreePlus.generateDynamicHTMLTree(root, maxLevel);
+        System.out.println(htmltreefile + " generated.");
+
+        String title = "hierarchy" + "_" + root;
+        Utils.saveToFile(title + ".txt", w);
+        PolyHierarchy.generateDynamicHTMLTree(title + ".txt");
 
 	}
 
