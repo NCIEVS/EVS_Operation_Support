@@ -727,6 +727,12 @@ public class SwingComponents {
 		return comboxBox;
 	}
 
+	public static JComboBox createNCItRootComboBox() {
+		String[] options = hh.get_roots();
+        JComboBox<String> combobox = new JComboBox<>(options);
+        return combobox;
+	}
+
     public static void main(String[] args) {
         JFrame frame = new JFrame("Tree");
         String root = args[0];

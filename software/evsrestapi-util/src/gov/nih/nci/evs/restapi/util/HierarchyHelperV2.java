@@ -1245,6 +1245,22 @@ public class HierarchyHelperV2 implements Serializable {
 		return v;
 	}
 
+    public String[] get_roots() {
+		Vector roots = getRoots();
+		Vector w = new Vector();
+		for (int i=0; i<roots.size(); i++) {
+			String root = (String) roots.elementAt(i);
+			w.add(getLabel(root) + " (" + root + ")");
+		}
+		w = new SortUtils().quickSort(w);
+        String[] labels = new String[w.size()];
+        for (int k=0; k<w.size(); k++) {
+        	labels[k] = (String) w.elementAt(k);
+        }
+        return labels;
+	}
+
+
     public static void main(String[] args) {
 		Vector v = Utils.readFile("tvs_rel.txt");
 		HierarchyHelperV2 test = new HierarchyHelperV2(v, 1);
