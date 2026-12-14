@@ -278,7 +278,6 @@ public class SemanticNetwork {
 
 
 	public static String qa(Vector ncit_parent_child_vec, Vector ncit_sty_vec, Vector sty_parent_child_vec) {
-
 		Vector outputVec = new Vector();
 		outputVec.add("Parent Label\tParent Code\tChild Label\tChild Code\tChild Definition\tParent STY\tParent STY Definition\tChild STY\tChild STY Definition\tParent STY Ancestor(s)");
 
@@ -466,17 +465,12 @@ public class SemanticNetwork {
 					Vector anscestors = sty_hh.getAncestorCodes(parent_sty);
 					String parent_def = (String) ncitDefMap.get(parent_code);
 					String child_def = (String) ncitDefMap.get(child_code);
-
-
 					boolean flag = anscestors.removeElement("root");
 
 					if (anscestors.contains(child_sty)) {
 						error_knt++;
 						w.add("(" + error_knt + ") " + line);
-
 //		outputVec.add("STY\tSTY Label\tSTY Definition\tConcept Label\tConcept Code\tConcept Definition\tParent Concept Label\tParent Concept Code\tParent Concept Definition\tParent STY Label\tParent STY\tParent STY Definition");
-
-
 						String sty = child_sty;
 						String sty_label = childSty;
 						String sty_def = (String) styDefMap.get(sty);
@@ -593,6 +587,153 @@ public class SemanticNetwork {
 		return buf.toString();
 	}
 
+
+    public static void segmentation(String filename, int num_segments) {
+		int number_of_lines = 0;
+		Vector v = Utils.readFile(filename);
+		System.out.println("filename: " + v.size());
+		System.out.println("num_segments: " + num_segments);
+		int file_size = v.size() / num_segments;
+		System.out.println("file_size: " + file_size);
+		String header = (String) v.elementAt(0);
+		int n = filename.lastIndexOf(".");
+		Vector w = new Vector();
+        w.add("STY\tSTY Label\tSTY Definition\tConcept Label\tConcept Code\tConcept Definition\tParent Concept Label\tParent Concept Code\tParent Concept Definition\tParent STY Label\tParent STY\tParent STY Definition");
+		int count = 0;
+		int lcv = 1;
+		int segment = 1;
+		while (lcv < v.size()) {
+			String line = (String) v.elementAt(lcv);
+			count++;
+			if (count == file_size) {
+				String outputfile = filename.substring(0, n) + "_" + segment + ".txt";
+				Utils.saveToFile(outputfile, w);
+				System.out.println("File saved as " + outputfile + ": " + w.size());
+				number_of_lines = number_of_lines + w.size() - 1;
+				segment++;
+				count = 0;
+		        w = new Vector();
+                w.add("STY\tSTY Label\tSTY Definition\tConcept Label\tConcept Code\tConcept Definition\tParent Concept Label\tParent Concept Code\tParent Concept Definition\tParent STY Label\tParent STY\tParent STY Definition");
+			}
+			w.add(line);
+			lcv++;
+		}
+		if (w.size() > 0) {
+			String outputfile = filename.substring(0, n) + "_" + segment + ".txt";
+			Utils.saveToFile(outputfile, w);
+			System.out.println("File saved as " + outputfile + ": " + w.size());
+			number_of_lines = number_of_lines + w.size() - 1;
+		}
+		number_of_lines++; //header
+		System.out.println("v: " + v.size());
+		System.out.println("number_of_lines: " + number_of_lines);
+	}
+
+	public static String generateSTYTable() {
+		Vector output_vec = new Vector();
+		Vector outputVec = new Vector();
+output_vec.add("STY\tSTY Label\tSTY Definition\tConcept Label\tConcept Code\tConcept Definition\tParent Concept Label\tParent Concept Code\tParent Concept Definition\tParent STY Label\tParent STY\tParent STY Definition");
+        Vector ncit_parent_child_vec = Utils.readFile(HIERARCHY_FILE);
+		HashMap styMap = new HashMap();
+		Vector ncit_sty_vec = Utils.readFile(ncit_sty_file);
+		for (int i=0; i<ncit_sty_vec.size(); i++) {
+			String line = (String) ncit_sty_vec.elementAt(i);
+			//Code	Label	Semantic Type(s)
+			Vector u = StringUtils.parseData(line, '\t');
+			styMap.put((String) u.elementAt(0), line);
+		}
+		Vector sty_parent_child_vec = Utils.readFile(sty_hier_data);
+
+		HashMap styDefMap = loadSTYDefinitions();
+		HashMap ncitDefMap = loadNCIDEFINITIONs();
+		HashMap sty_code2LabelMap = generateCode2LabelMap(styfile);
+
+		RetiredConceptUtils retiredConceptUtils = new RetiredConceptUtils(PROPERTY_FILE);
+
+		HashMap ncit_code2StyMap = new HashMap();
+		//C85525	1+ Score	Classification
+		for (int i=0; i<ncit_sty_vec.size(); i++) {
+			String line = (String) ncit_sty_vec.elementAt(i);
+			Vector u = StringUtils.parseData(line, '\t');
+			ncit_code2StyMap.put((String) u.elementAt(0), (String) u.elementAt(2));
+		}
+		HierarchyHelper sty_hh = new HierarchyHelper(sty_parent_child_vec);
+
+		HashMap label2CodeMap = generateLabel2CodeMap(SEMANTIC_TYPE_DATA_FILE);
+
+		int error_knt = 0;
+        Vector w = new Vector();
+		for (int i=0; i<ncit_parent_child_vec.size(); i++) {
+			String line = (String) ncit_parent_child_vec.elementAt(i);
+			Vector u = StringUtils.parseData(line, '|');
+			String parent_label = (String) u.elementAt(0);
+			String child_label = (String) u.elementAt(2);
+			String parent_code = (String) u.elementAt(1);
+			String child_code = (String) u.elementAt(3);
+
+			if (!retiredConceptUtils.isRetired(parent_code) && !retiredConceptUtils.isRetired(child_code)) {
+				String parent_sty_str = (String) ncit_code2StyMap.get(parent_code);
+				String child_sty_str = (String) ncit_code2StyMap.get(child_code);
+				Vector child_stys = StringUtils.parseData(child_sty_str, '|');
+				Vector parent_stys = StringUtils.parseData(parent_sty_str, '|');
+				if (child_stys.size() == 1 && parent_stys.size() == 1) {
+//STY	STY Label	STY Definition	Concept Label	Concept Code	Concept Definition	Parent Concept Label	Parent Concept Code	Parent Concept Definition	Parent STY Label	Parent STY	Parent STY Definition
+					String childSty = (String) child_stys.elementAt(0);
+					String parentSty = (String) parent_stys.elementAt(0);
+					String child_sty = (String) label2CodeMap.get(childSty);
+					String parent_sty = (String) label2CodeMap.get(parentSty);
+					Vector anscestors = sty_hh.getAncestorCodes(parent_sty);
+					String parent_def = (String) ncitDefMap.get(parent_code);
+					String child_def = (String) ncitDefMap.get(child_code);
+					boolean flag = anscestors.removeElement("root");
+
+					String sty = child_sty;
+					String STY_label = childSty;
+					String STY_Definition = (String) styDefMap.get(sty);
+					String concept_label = child_label;
+					String concept_code = child_code;
+					String concept_def = child_def;
+					String parent_concept_label = parent_label;
+					String parent_concept_code = parent_code;
+					String parent_concept_def = parent_def;
+					//String parent_sty = parent_sty;
+					String parent_STY_label = parentSty;
+					String paent_STY_Definition = (String) styDefMap.get(parent_sty);
+
+						line = sty + "\t" + child_sty
+						                  + "\t" + STY_label
+						                  + "\t" + STY_Definition
+						                  + "\t" + concept_label
+						                  + "\t" + concept_code
+						                  + "\t" + concept_def
+						                  + "\t" + parent_concept_label
+						                  + "\t" + parent_concept_code
+						                  + "\t" + parent_concept_def
+						                  + "\t" + parent_sty
+						                  + "\t" + parent_STY_label
+						                  + "\t" + paent_STY_Definition;
+
+						outputVec.add(line);
+
+				}
+			}
+		}
+		outputVec = new SortUtils().quickSort(outputVec);
+		output_vec.addAll(outputVec);
+		Utils.saveToFile("sty_report_v3.txt", output_vec);
+
+		HashSet sty_hset = new HashSet();
+		for (int k=0; k<outputVec.size(); k++) {
+			String t = (String) outputVec.elementAt(k);
+			Vector u = StringUtils.parseData(t, '\t');
+			String sty = (String) u.elementAt(0);
+			if (!sty_hset.contains(sty)) {
+				sty_hset.add(sty);
+			}
+		}
+		System.out.println("Number of distinct STYs: " + sty_hset.size());
+		return "sty_report_v3.txt";
+	}
 
 	public static void main(String[] args) {
 		String ncit_parent_child = HIERARCHY_FILE;
