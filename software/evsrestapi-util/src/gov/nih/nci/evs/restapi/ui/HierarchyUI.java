@@ -51,6 +51,8 @@ public class HierarchyUI {
 		hierDataFileTF.setPreferredSize(new Dimension(600, 30));
 		hierDataFileTF.setText(PARENT_CHILD_FILE);
 
+		JComboBox rootComboBox = SwingComponents.createNCItRootComboBox();
+
         JTextPane jt = new JTextPane();
         jt.setPreferredSize(new Dimension(25, 500));
 
@@ -162,8 +164,12 @@ public class HierarchyUI {
 					System.out.println(hierdatafile);
 					String format = (String) formatCombo.getSelectedItem();
 					//String[] formats = new String[]{"ASCII", "Default Mutable Tree Node", "MS Word", "Dynamic"};
-					int n = hierdatafile.lastIndexOf(".");
-					String root = hierdatafile.substring(0, n);
+
+					String root = (String)  rootComboBox.getSelectedItem();
+					System.out.println("root: " + root);
+					int n = root.lastIndexOf("(");
+					root = root.substring(n+1, root.length()-1);
+
 					if (format.compareTo("MS Word") == 0) {
 						Vector w = Utils.readFile(hierdatafile);
 						HierarchyHelper hh = new HierarchyHelper(w);
@@ -207,7 +213,7 @@ public class HierarchyUI {
                         String outputfile = HTMLHierarchy.run(hierdatafile, root, root);
                         Vector w = Utils.readFile(hierdatafile);
                         outputfile = JQueryHTMLTreeGenerator.run(w, root);
-                        status.setText(outputfile + " generated.");
+                        status.setText("HTML files " + " generated.");
 					}
 
 				}
@@ -253,7 +259,7 @@ public class HierarchyUI {
         gbc.insets = new Insets(3, 3, 3, 3);
         panel.add(label11, gbc);
 
-		JComboBox rootComboBox = SwingComponents.createNCItRootComboBox();
+
         gbc.gridx = 1;
         gbc.gridy = 1;
         gbc.insets = new Insets(3, 3, 3, 3);
@@ -306,6 +312,12 @@ public class HierarchyUI {
         gbc.gridy = 3;
         gbc.insets = new Insets(3, 3, 3, 3);
         panel.add(hierGeneBtn2, gbc);
+
+        JButton hierViewBtn2 = new JButton("View");
+        gbc.gridx = 3;
+        gbc.gridy = 3;
+        gbc.insets = new Insets(3, 3, 3, 3);
+        panel.add(hierViewBtn2, gbc);
 
         /////////////////Hierarchy File//////////////////////////
 
@@ -367,6 +379,22 @@ public class HierarchyUI {
 					int rootIdx = rootComboBox.getSelectedIndex();
 					String outputfile = "ncit_branch_" + rootIdx + ".txt";
 					ApplicationLauncher.launch(outputfile);
+				}
+			}
+        });
+
+        //hierViewBtn2
+         hierViewBtn2.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent e) {
+				status.setText("");
+				String s = e.getActionCommand();
+				if (s.equals("View")) {
+					String root = (String)  rootComboBox.getSelectedItem();
+					System.out.println("root: " + root);
+					int n = root.lastIndexOf("(");
+					root = root.substring(n+1, root.length()-1);
+					String htmlfile = root + ".html";
+					ApplicationLauncher.launch(htmlfile);
 				}
 			}
         });
