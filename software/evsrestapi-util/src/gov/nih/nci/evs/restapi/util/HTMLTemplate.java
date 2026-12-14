@@ -202,8 +202,51 @@ public class HTMLTemplate {
 		return buf.toString();
 	}
 
-	public static void main(String[] args) {
-		String textfile = args[0];
+	public static Vector getToolTipStyle() {
+		Vector w = new Vector();
+		w.add("<style>");
+		w.add(".scroll-container {");
+		w.add("    height: 100px;");
+		w.add("    overflow: auto;");
+		w.add("    position: relative;");
+		w.add("}");
+		w.add("ul");
+		w.add("{");
+		w.add("    list-style-type: none;");
+		w.add("}");
+		w.add(".tooltip {");
+		w.add("  position: relative;");
+		w.add("  display: inline-block;");
+		w.add("  border-bottom: 1px dotted black;");
+		w.add("  cursor: pointer;");
+		w.add("}");
+		w.add("");
+		w.add(".tooltiptext {");
+		w.add("  visibility: hidden;");
+		w.add("  width: 200px;");
+		w.add("  background-color: black;");
+		w.add("  color: #fff;");
+		w.add("  border-radius: 6px;");
+		w.add("  padding: 5px 0;");
+		w.add("  position: absolute;");
+		w.add("  z-index: 1;");
+		w.add("}");
+		w.add("");
+		w.add(".tooltip:hover .tooltiptext {");
+		w.add("  visibility: visible;");
+		w.add("}");
+		w.add("table {");
+		w.add("    border-collapse: collapse;");
+		w.add("}");
+		w.add("table, td, th {");
+		w.add("    border: 1px solid black;");
+		w.add("}");
+		w.add(" li {list-style-type: none;}");
+		w.add("</style>");
+		return w;
+	}
+
+	public static void submit(String textfile) {
 		Vector raw_data_vec = Utils.readFile(textfile);
 		HashMap roleName2RangeNameMap = NCItProperties.getRoleName2RangeNameMap();
 
@@ -236,4 +279,10 @@ public class HTMLTemplate {
 		data_vec.remove(0);
 		test.generate(outputfile, heading, data_vec);
 	}
+
+	public static void main(String[] args) {
+		String textfile = args[0];
+		submit(textfile);
+	}
+
 }

@@ -1243,7 +1243,9 @@ public class HierarchyHelper implements Serializable {
     public Vector getAncestorCodes(String code) {
 		boolean traverseDown = false;
 		Vector v = getTransitiveClosure(code, traverseDown);
-		String removed = (String) v.remove(0);
+		if (v.size() > 0) {
+			v.remove((String) "root");
+		}
 		return v;
 	}
 
