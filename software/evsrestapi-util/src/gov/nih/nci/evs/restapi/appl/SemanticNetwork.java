@@ -303,7 +303,7 @@ public class SemanticNetwork {
 			Vector u = StringUtils.parseData(line, '\t');
 			ncit_code2StyMap.put((String) u.elementAt(0), (String) u.elementAt(2));
 		}
-		HierarchyHelperV2 sty_hh = new HierarchyHelperV2(sty_parent_child_vec);
+		HierarchyHelper sty_hh = new HierarchyHelper(sty_parent_child_vec);
 
 		HashMap sty_label2CodeMap = generateLabel2CodeMap(SEMANTIC_TYPE_DATA_FILE);
 		Utils.dumpHashMap(styfile, sty_label2CodeMap);
@@ -438,7 +438,7 @@ public class SemanticNetwork {
 			Vector u = StringUtils.parseData(line, '\t');
 			ncit_code2StyMap.put((String) u.elementAt(0), (String) u.elementAt(2));
 		}
-		HierarchyHelperV2 sty_hh = new HierarchyHelperV2(sty_parent_child_vec);
+		HierarchyHelper sty_hh = new HierarchyHelper(sty_parent_child_vec);
 
 		HashMap label2CodeMap = generateLabel2CodeMap(SEMANTIC_TYPE_DATA_FILE);
 
