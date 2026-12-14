@@ -524,6 +524,93 @@ public class SemanticNetwork {
 		return "sty_report_v2.txt";
 	}
 
+	public static HashMap createStyLabel2CodeMap() {
+		HashMap styLabel2CodeMap = new HashMap();
+		Vector sty_hier_data = Utils.readFile("sty_hier_data.txt");
+		for (int i=0; i<sty_hier_data.size(); i++) {
+			String line = (String) sty_hier_data.elementAt(i);
+			Vector u = StringUtils.parseData(line, '|');
+			styLabel2CodeMap.put((String) u.elementAt(0), (String) u.elementAt(1));
+			styLabel2CodeMap.put((String) u.elementAt(2), (String) u.elementAt(3));
+		}
+		return styLabel2CodeMap;
+	}
+
+	public static HashMap createCode2STYMap() {
+//C37923	P106	Conceptual Entity
+		Vector v = Utils.readFile("P106.txt");
+		char delim = '\t';
+		int keyCol = 0;
+		int valueCol = 2;
+		boolean skipFirstLine = false;
+        return Utils.createMultiValuedHashMap(v, delim, keyCol, valueCol, skipFirstLine);
+	}
+
+
+	public static HashMap createToolTipHashMap() {
+		//code to STYs
+		Vector sty_hier_data = Utils.readFile("sty_hier_data.txt");
+/*
+Activity|T052|Behavior|T053
+Activity|T052|Daily or Recreational Activity|T056
+Activity|T052|Machine Activity|T066
+*/
+
+		HierarchyHelper sty_hh = new HierarchyHelper(sty_hier_data);
+		sty_hh.printTree();
+
+		HashMap styLabel2CodeMap = createStyLabel2CodeMap();
+
+		HashMap code2STYMap = createCode2STYMap();
+
+		HashMap toolTipMap = new HashMap();
+
+
+		Vector sty_roots = sty_hh.getRoots();
+		Utils.dumpVector("roots", sty_roots);
+		int count = 0;
+
+		Iterator it = code2STYMap.keySet().iterator();
+		while (it.hasNext()) {
+
+			String code = (String) it.next();
+			Vector w = (Vector) code2STYMap.get(code);
+
+			if (w != null && w.size() == 1) { // focus on concepts with exactly one semantic type
+				count++;
+
+				String sty_label = (String) w.elementAt(0);
+				//System.out.println(sty_label);
+				String sty = (String) styLabel2CodeMap.get(sty_label);
+				//System.out.println(sty);
+
+				boolean traverseDown = false;
+
+				Vector sty_parents = sty_hh.getAncestorCodes(sty);
+				StringBuffer buf = new StringBuffer();
+				for (int j=0; j<sty_parents.size(); j++) {
+					String sty_parent = (String) sty_parents.elementAt(j);
+					buf.append(sty_parent).append(";");
+				}
+				String t = buf.toString();
+				if (t.length() > 0) {
+					t = t.substring(0, t.length()-1);
+					toolTipMap.put(code, t);
+				}
+			}
+		}
+		return toolTipMap;
+	}
+
+    public static String toTooltip(String key, String value) {
+		StringBuffer buf = new StringBuffer();
+		buf.append("<div class=\"tooltip\">").append(key);
+		buf.append("  <span class=\"tooltiptext\">").append(value);
+		buf.append("</div>");
+		return buf.toString();
+	}
+
+
 	public static void main(String[] args) {
 		String ncit_parent_child = HIERARCHY_FILE;
 		String sty_hier_data = "sty_hier_data.txt";

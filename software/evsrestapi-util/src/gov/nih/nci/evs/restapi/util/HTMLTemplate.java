@@ -194,7 +194,7 @@ public class HTMLTemplate {
 		return toTooltip(key, value);
 	}
 
-    public String toTooltip(String key, String value) {
+    public static String toTooltip(String key, String value) {
 		StringBuffer buf = new StringBuffer();
 		buf.append("<div class=\"tooltip\">").append(key);
 		buf.append("  <span class=\"tooltiptext\">").append(value);
@@ -243,6 +243,38 @@ public class HTMLTemplate {
 		w.add("}");
 		w.add(" li {list-style-type: none;}");
 		w.add("</style>");
+		return w;
+	}
+
+    public static Vector findNodes(Vector v, HashSet codes, HashMap toolTipHashMap) {
+		Vector w = new Vector();
+		for (int i=0; i<v.size(); i++) {
+			String line = (String) v.elementAt(i);
+			if (line.indexOf("</head>") != -1) {
+				w.addAll(getToolTipStyle());
+				w.add(line);
+			}
+			if (line.indexOf("data-jstree") != -1 && line.endsWith("</a>)")) {
+				int n = line.lastIndexOf("</a>");
+				String t = line.substring(0, n);
+				n = t.lastIndexOf(">");
+				String code = t.substring(n+1, t.length());
+				if (codes.contains(code)) {
+					String value = (String) toolTipHashMap.get(code);
+					if (toolTipHashMap != null) {
+						String toolTip = toTooltip("(*)", value);
+						line = line.replace(code + "</a>)",  code + "</a>) " + toolTip);
+					} else {
+						line = line.replace(code + "</a>)",  code + "</a>) (*)");
+					}
+					w.add(line);
+				} else {
+					w.add(line);
+				}
+			} else {
+				w.add(line);
+			}
+		}
 		return w;
 	}
 
