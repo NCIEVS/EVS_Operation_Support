@@ -546,61 +546,44 @@ public class SemanticNetwork {
         return Utils.createMultiValuedHashMap(v, delim, keyCol, valueCol, skipFirstLine);
 	}
 
-
 	public static HashMap createToolTipHashMap() {
-		//code to STYs
 		Vector sty_hier_data = Utils.readFile("sty_hier_data.txt");
-/*
-Activity|T052|Behavior|T053
-Activity|T052|Daily or Recreational Activity|T056
-Activity|T052|Machine Activity|T066
-*/
-
 		HierarchyHelper sty_hh = new HierarchyHelper(sty_hier_data);
-		sty_hh.printTree();
-
 		HashMap styLabel2CodeMap = createStyLabel2CodeMap();
-
 		HashMap code2STYMap = createCode2STYMap();
-
 		HashMap toolTipMap = new HashMap();
-
-
 		Vector sty_roots = sty_hh.getRoots();
 		Utils.dumpVector("roots", sty_roots);
 		int count = 0;
 
 		Iterator it = code2STYMap.keySet().iterator();
 		while (it.hasNext()) {
-
 			String code = (String) it.next();
 			Vector w = (Vector) code2STYMap.get(code);
-
 			if (w != null && w.size() == 1) { // focus on concepts with exactly one semantic type
 				count++;
-
 				String sty_label = (String) w.elementAt(0);
-				//System.out.println(sty_label);
 				String sty = (String) styLabel2CodeMap.get(sty_label);
-				//System.out.println(sty);
-
+				String s = "STY: " + sty_label + " (" + sty + ")";
 				boolean traverseDown = false;
-
 				Vector sty_parents = sty_hh.getAncestorCodes(sty);
 				StringBuffer buf = new StringBuffer();
 				for (int j=0; j<sty_parents.size(); j++) {
 					String sty_parent = (String) sty_parents.elementAt(j);
-					buf.append(sty_parent).append(";");
+					if (sty_parent.compareTo(sty) != 0) {
+						buf.append(sty_hh.getLabel(sty_parent) + " (" + sty_parent + ")").append(";");
+					}
 				}
 				String t = buf.toString();
 				if (t.length() > 0) {
 					t = t.substring(0, t.length()-1);
-					toolTipMap.put(code, t);
+					toolTipMap.put(code, s + "<br></br>" + "STY Ancestors: " + t);
 				}
 			}
 		}
 		return toolTipMap;
 	}
+
 
     public static String toTooltip(String key, String value) {
 		StringBuffer buf = new StringBuffer();

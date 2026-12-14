@@ -10,7 +10,7 @@ import java.io.*;
 import java.util.*;
 import javax.swing.text.*;
 
-public class EnbeddedHierarchyUI {
+public class EmbeddedHierarchyUI {
 	static String NCIT_OWL = ConfigurationController.reportGenerationDirectory + File.separator + ConfigurationController.owlfile; //"ThesaurusInferred_forTS.owl";
 	static String PARENT_CHILD_FILE = ConfigurationController.reportGenerationDirectory + File.separator + ConfigurationController.hierfile; // "parent_child.txt";
 
