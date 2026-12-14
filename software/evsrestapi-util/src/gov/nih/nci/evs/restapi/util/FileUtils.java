@@ -594,6 +594,47 @@ public class FileUtils
        return length;
    }
 
+    public static void segmentation(String filename, int num_segments) {
+		int number_of_lines = 0;
+		Vector v = Utils.readFile(filename);
+		System.out.println("filename: " + v.size());
+		System.out.println("num_segments: " + num_segments);
+		int file_size = v.size() / num_segments;
+		System.out.println("file_size: " + file_size);
+		String header = (String) v.elementAt(0);
+		int n = filename.lastIndexOf(".");
+		Vector w = new Vector();
+        w.add(header);
+		int count = 0;
+		int lcv = 1;
+		int segment = 1;
+		while (lcv < v.size()) {
+			String line = (String) v.elementAt(lcv);
+			count++;
+			if (count == file_size) {
+				String outputfile = filename.substring(0, n) + "_" + segment + ".txt";
+				Utils.saveToFile(outputfile, w);
+				System.out.println("File saved as " + outputfile + ": " + w.size());
+				number_of_lines = number_of_lines + w.size() - 1;
+				segment++;
+				count = 0;
+		        w = new Vector();
+		        w.add(header);
+			}
+			w.add(line);
+			lcv++;
+		}
+		if (w.size() > 0) {
+			String outputfile = filename.substring(0, n) + "_" + segment + ".txt";
+			Utils.saveToFile(outputfile, w);
+			System.out.println("File saved as " + outputfile + ": " + w.size());
+			number_of_lines = number_of_lines + w.size() - 1;
+		}
+		number_of_lines++; //header
+		System.out.println("v: " + v.size());
+		System.out.println("number_of_lines: " + number_of_lines);
+	}
+
    public static Vector getFolderSize(String rootDir) {
        Vector v = FileUtils.listSubdirectories(rootDir);
        Vector w = new Vector();

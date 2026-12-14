@@ -698,10 +698,9 @@ output_vec.add("STY\tSTY Label\tSTY Definition\tConcept Label\tConcept Code\tCon
 					String parent_concept_def = parent_def;
 					//String parent_sty = parent_sty;
 					String parent_STY_label = parentSty;
-					String paent_STY_Definition = (String) styDefMap.get(parent_sty);
+					String parent_STY_Definition = (String) styDefMap.get(parent_sty);
 
-						line = sty + "\t" + child_sty
-						                  + "\t" + STY_label
+						line = sty + "\t" + STY_label
 						                  + "\t" + STY_Definition
 						                  + "\t" + concept_label
 						                  + "\t" + concept_code
@@ -711,7 +710,7 @@ output_vec.add("STY\tSTY Label\tSTY Definition\tConcept Label\tConcept Code\tCon
 						                  + "\t" + parent_concept_def
 						                  + "\t" + parent_sty
 						                  + "\t" + parent_STY_label
-						                  + "\t" + paent_STY_Definition;
+						                  + "\t" + parent_STY_Definition;
 
 						outputVec.add(line);
 
