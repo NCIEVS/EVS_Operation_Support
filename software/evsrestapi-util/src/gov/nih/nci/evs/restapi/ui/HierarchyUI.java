@@ -1,4 +1,5 @@
 package gov.nih.nci.evs.restapi.ui;
+import gov.nih.nci.evs.restapi.appl.*;
 import gov.nih.nci.evs.restapi.util.*;
 import gov.nih.nci.evs.restapi.config.*;
 
@@ -10,6 +11,7 @@ import java.util.*;
 import javax.swing.text.*;
 
 public class HierarchyUI {
+	static String NCIT_OWL = ConfigurationController.reportGenerationDirectory + File.separator + ConfigurationController.owlfile; // "parent_child.txt";
 
 	static String PARENT_CHILD_FILE = ConfigurationController.reportGenerationDirectory + File.separator + ConfigurationController.hierfile; // "parent_child.txt";
 	static HierarchyHelper hh = null;
@@ -60,6 +62,8 @@ public class HierarchyUI {
 		StyleConstants.setSpaceBelow(attrs, 0);
 		// Apply to the whole document
 		doc.setParagraphAttributes(0, doc.getLength(), attrs, false);
+
+		JTextField branchHierDataFileTF = new JTextField();
 
         JButton browseBtn1 = new JButton("Browse");
         browseBtn1.addActionListener(new ActionListener() {
@@ -154,7 +158,8 @@ public class HierarchyUI {
 				String s = e.getActionCommand();
 				status.setText("");
 				if (s.equals("Generate")) {
-					String hierdatafile = hierFileTF1.getText();
+					String hierdatafile = branchHierDataFileTF.getText();
+					System.out.println(hierdatafile);
 					String format = (String) formatCombo.getSelectedItem();
 					//String[] formats = new String[]{"ASCII", "Default Mutable Tree Node", "MS Word", "Dynamic"};
 					int n = hierdatafile.lastIndexOf(".");
@@ -209,19 +214,21 @@ public class HierarchyUI {
 			}
         });
 
-
         JPanel panel = new JPanel();
 
         GridBagLayout layout = new GridBagLayout();
         panel.setLayout(layout);
         GridBagConstraints gbc = new GridBagConstraints();
-
         gbc.fill = GridBagConstraints.HORIZONTAL;
 
+        JButton viewNCItBtn = new JButton("View");
         ////////////////Hierarchy Data File//////////////////
+        //JButton viewNCItBtn = new JButton("View");
+        JButton hierViewBtn1 = new JButton("View");
 
         gbc.gridx = 0;
         gbc.gridy = 0;
+        gbc.insets = new Insets(3, 3, 3, 3);
         panel.add(label1, gbc);
 
         gbc.gridx = 1;
@@ -232,65 +239,137 @@ public class HierarchyUI {
         gbc.gridx = 2;
         gbc.gridy = 0;
         gbc.insets = new Insets(3, 3, 3, 3);
-        panel.add(browseBtn1, gbc);
+        panel.add(hierBrowseBtn1, gbc);
 
         gbc.gridx = 3;
         gbc.gridy = 0;
         gbc.insets = new Insets(3, 3, 3, 3);
-        panel.add(hierGeneBtn0, gbc);
+        panel.add(viewNCItBtn, gbc);
 
-        /////////////////Hierarchy File//////////////////////////
-
-		hierFileTF1.setPreferredSize(new Dimension(600, 30));
-
-        JButton hierfileBtn1 = new JButton("Browse");
-
+/////////////////////////////////////////////////////////////////////////
+        JLabel label11 = new JLabel("NCI Thesaurus Roots");
         gbc.gridx = 0;
         gbc.gridy = 1;
-        panel.add(hierLabel1, gbc);
+        gbc.insets = new Insets(3, 3, 3, 3);
+        panel.add(label11, gbc);
 
+		JComboBox rootComboBox = SwingComponents.createNCItRootComboBox();
         gbc.gridx = 1;
         gbc.gridy = 1;
         gbc.insets = new Insets(3, 3, 3, 3);
-        panel.add(hierFileTF1, gbc);
+        panel.add(rootComboBox, gbc);
 
+        /////////////////////////////////////////////////////////////////
+
+        JLabel label1b = new JLabel("Branch Hierarchy Data File");
+        gbc.gridx = 0;
+        gbc.gridy = 2;
+        gbc.insets = new Insets(3, 3, 3, 3);
+        panel.add(label1b, gbc);
+
+
+ 		branchHierDataFileTF.setPreferredSize(new Dimension(600, 30));
+        gbc.gridx = 1;
+        gbc.gridy = 2;
+        gbc.insets = new Insets(3, 3, 3, 3);
+        panel.add(branchHierDataFileTF, gbc);
+
+        JButton genBtn = new JButton("Generate");
         gbc.gridx = 2;
-        gbc.gridy = 1;
+        gbc.gridy = 2;
         gbc.insets = new Insets(3, 3, 3, 3);
-        panel.add(hierBrowseBtn1, gbc);
+        panel.add(genBtn, gbc);
 
+        JButton viewBranchHierBtn = new JButton("View");
+        viewBranchHierBtn.setEnabled(false);
         gbc.gridx = 3;
-        gbc.gridy = 1;
+        gbc.gridy = 2;
         gbc.insets = new Insets(3, 3, 3, 3);
-        panel.add(hierGeneBtn1, gbc);
+        panel.add(viewBranchHierBtn, gbc);
 
-        /////////////////Hierarchy File//////////////////////////
+        hierFileTF1.setPreferredSize(new Dimension(600, 30));
 
         JButton hierfileBtn2 = new JButton("Browse");
 
         gbc.gridx = 0;
-        gbc.gridy = 2;
+        gbc.gridy = 3;
+        gbc.insets = new Insets(3, 3, 3, 3);
         panel.add(hierLabel2, gbc);
 
         gbc.gridx = 1;
-        gbc.gridy = 2;
+        gbc.gridy = 3;
+        gbc.insets = new Insets(3, 3, 3, 3);
         gbc.insets = new Insets(3, 3, 3, 3);
         panel.add(formatCombo, gbc);
 
         gbc.gridx = 2;
-        gbc.gridy = 2;
+        gbc.gridy = 3;
         gbc.insets = new Insets(3, 3, 3, 3);
         panel.add(hierGeneBtn2, gbc);
 
         /////////////////Hierarchy File//////////////////////////
 
         gbc.gridx = 0;
-        gbc.gridy = 3;
+        gbc.gridy = 4;
         panel.add(statusLabel, gbc);
 
         gbc.gridx = 1;
-        gbc.gridy = 3;
+        gbc.gridy = 4;
         panel.add(status, gbc);
+
+        viewNCItBtn.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent e) {
+				String s = e.getActionCommand();
+				if (s.equals("View")) {
+					String hierdatafile = hierDataFileTF.getText();
+					JDialog treedialog = new TreeDialog(hierdatafile, "Hierarchy");
+					treedialog.setSize(400, 300);
+					treedialog.setVisible(true);
+				}
+			}
+        });
+
+        //JButton genBtn = new JButton("Generate");
+        genBtn.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent e) {
+				String s = e.getActionCommand();
+				if (s.equals("Generate")) {
+					String hierdatafile = hierDataFileTF.getText();
+					System.out.println("hierdatafile: " + hierdatafile);
+					HierarchyHelper hh = new HierarchyHelper(Utils.readFile(hierdatafile));
+					int rootIdx = rootComboBox.getSelectedIndex();
+					System.out.println(rootIdx);
+
+					String outputfile = "ncit_branch_" + rootIdx + ".txt";
+					System.out.println(outputfile);
+
+					String root = (String)  rootComboBox.getSelectedItem();
+					System.out.println("root: " + root);
+					int n = root.lastIndexOf("(");
+					String rootCode = root.substring(n+1, root.length()-1);
+
+					System.out.println("rootCode: " + rootCode);
+					Vector v = hh.get_transitive_closure_v4(rootCode);
+
+					System.out.println("v: " + v.size());
+					Utils.saveToFile(outputfile, v);
+					status.setText("Outputfile " + outputfile + " generated.");
+					branchHierDataFileTF.setText(outputfile);
+					viewBranchHierBtn.setEnabled(true);
+				}
+			}
+        });
+
+        viewBranchHierBtn.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent e) {
+				String s = e.getActionCommand();
+				if (s.equals("View")) {
+					int rootIdx = rootComboBox.getSelectedIndex();
+					String outputfile = "ncit_branch_" + rootIdx + ".txt";
+					ApplicationLauncher.launch(outputfile);
+				}
+			}
+        });
 
         /////////////////////////////////////////////////////////////////////
         frame.add(panel);
