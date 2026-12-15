@@ -172,7 +172,21 @@ public class DelimitedDataExtractor {
 
 	public static Vector extract(Vector w, Vector<Integer> columns, char delim) {
 		Vector v = new Vector();
+
+		int lcv = 1;
+		int increment = 1000;
+		int knt = -1;
+		int total = w.size();
+
 		for (int i=0; i<w.size(); i++) {
+			if (lcv == increment) {
+				knt++;
+				int k1 = knt*increment;
+				System.out.println("" + k1 + " out of " + total + " completed.");
+				lcv = 0;
+			}
+			lcv++;
+
 			String line = (String) w.elementAt(i);
 			Vector u = StringUtils.parseData(line, delim);
 			StringBuffer buf = new StringBuffer();
@@ -186,6 +200,7 @@ public class DelimitedDataExtractor {
 			s = s.substring(0, s.length()-1);
 			v.add(s);
 		}
+		System.out.println("" + total + " out of " + total + " completed.");
 		return v;
 	}
 
