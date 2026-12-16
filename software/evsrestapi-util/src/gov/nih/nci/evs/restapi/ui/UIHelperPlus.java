@@ -161,6 +161,7 @@ public class UIHelperPlus {
 
 	public void printClassStmts(PrintWriter out, String className) {
 		out.println("import gov.nih.nci.evs.restapi.ui.*;");
+		out.println("import gov.nih.nci.evs.restapi.appl.*;");
 		out.println("import gov.nih.nci.evs.restapi.util.*;");
 		out.println("import gov.nih.nci.evs.restapi.config.*;");
 		out.println("");
