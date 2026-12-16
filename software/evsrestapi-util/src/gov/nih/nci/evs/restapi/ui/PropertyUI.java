@@ -176,6 +176,7 @@ C100002|A8|C61410
 
 ////Severe Cardiac Valve Regurgitation|C100012|Disease_Has_Associated_Anatomic_Site|R100|Cardiovascular System|C12686
 	public static String extractRestrictions(String filename, String selectedItem) {
+		HierarchyHelper hh = new HierarchyHelper(Utils.readFile(PARENT_CHILD_FILE));
         String associationName = getName(selectedItem);
         String associationCode = getCode(selectedItem);
         Vector v = Utils.readFile(filename);
@@ -186,12 +187,12 @@ C100002|A8|C61410
         for (int i=0; i<v.size(); i++) {
 			String line = (String) v.elementAt(i);
 			Vector u = StringUtils.parseData(line, '|');
-			assoCode = (String) u.elementAt(3);
+			assoCode = (String) u.elementAt(1);
 			if (assoCode.compareTo(associationCode) == 0) {
-				String srcCode = (String) u.elementAt(1);
-				String targetCode = (String) u.elementAt(5);
-				String srcLabel = (String) u.elementAt(0);
-				String targetLabel = (String) u.elementAt(4);
+				String srcCode = (String) u.elementAt(0);
+				String targetCode = (String) u.elementAt(2);
+				String srcLabel = hh.getLabel(srcCode);
+				String targetLabel = hh.getLabel(targetCode);
 				w.add(srcLabel + "|" + srcCode + "|" + targetLabel + "|" + targetCode);
 			}
 		}
