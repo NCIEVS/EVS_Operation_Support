@@ -362,4 +362,18 @@ public class DelimitedDataExtractor {
 		}
 		return v;
 	}
+
+	public static boolean contains(String line, String pattern, char delim) {
+		Vector u = StringUtils.parseData(pattern, '|');
+		Vector u2 = StringUtils.parseData(line, '|');
+		boolean match = true;
+		for (int j=0; j<u.size(); j++) {
+			String t = (String) u.elementAt(j);
+			if (!u2.contains(t)) {
+				match = false;
+				break;
+			}
+		}
+		return match;
+	}
 }

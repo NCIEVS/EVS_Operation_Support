@@ -733,6 +733,16 @@ public class SwingComponents {
         return combobox;
 	}
 
+	public static JPanel createGroupPanel(Vector components) {
+        JPanel panel = new JPanel();
+        panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS)); // vertical flow
+        for (int i=0; i<components.size(); i++) {
+			Component c = (Component) components.elementAt(i);
+			panel.add(c);
+		}
+		return panel;
+	}
+
     public static void main(String[] args) {
         JFrame frame = new JFrame("Tree");
         String root = args[0];
