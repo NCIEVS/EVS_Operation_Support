@@ -316,6 +316,7 @@ public class UIHelper {
 			}
 		}
 		String outputfile = (String) u.elementAt(0) + ".txt";
+		Utils.saveToFile(outputfile, w);
 		return outputfile;
 	}
 
