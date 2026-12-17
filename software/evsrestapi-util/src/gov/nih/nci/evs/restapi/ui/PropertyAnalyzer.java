@@ -237,6 +237,22 @@ public class PropertyAnalyzer {
 						label_6.setText("");
 						char delim = '|';
 						String pattern = tf_2.getText();
+
+						if (pattern.startsWith("H")) {
+							String hierdatafile = tf_H.getText();
+							HierarchyHelper hh = new HierarchyHelper(Utils.readFile(hierdatafile));
+							String displayName = (String) rootComboBox.getSelectedItem();
+							String root = getCode(displayName);
+							Vector data = hh.get_transitive_closure_v4(root);
+							String outputfile = root + "_hier_data.txt";
+							Utils.saveToFile(outputfile, data);
+							tf_3.setText(outputfile);
+							label_6.setText("Output file generated as " + outputfile + ".");
+							btn_2a.setEnabled(true);
+							btn_2c.setEnabled(false);
+							return;
+						}
+
 						Vector u = StringUtils.parseData(pattern, '|');
 						String filename = null;
 						if (pattern.startsWith("A")) {
@@ -265,6 +281,7 @@ public class PropertyAnalyzer {
 						tf_3.setText(outputfile);
 						label_6.setText("Output file generated as " + outputfile + ".");
 						btn_2a.setEnabled(true);
+						btn_2c.setEnabled(true);
 					} catch (Exception ex) {
 
 					}
