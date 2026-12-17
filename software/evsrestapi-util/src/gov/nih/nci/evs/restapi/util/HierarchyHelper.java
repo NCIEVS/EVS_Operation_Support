@@ -1296,6 +1296,22 @@ public class HierarchyHelper implements Serializable {
 		return w;
 	}
 
+	public HashMap getAncestorHashMap(String code) {
+		return getAncestorHashMap(get_transitive_closure_v3(code));
+	}
+
+	public HashMap getAncestorHashMap(Vector codes) {
+		HashMap hmap = new HashMap();
+		for (int i=0; i<codes.size(); i++) {
+			String code = (String) codes.elementAt(i);
+			Vector w = getAncestorCodes(code);
+			if (w != null) {
+				String t = DelimitedDataExtractor.vector2DelimitedString(w, ';');
+				hmap.put(code, t);
+			}
+		}
+		return hmap;
+	}
 
     public static void main(String[] args) {
 		Vector v = Utils.readFile("tvs_rel.txt");

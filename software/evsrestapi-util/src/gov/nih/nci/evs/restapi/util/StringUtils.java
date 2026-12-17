@@ -1046,6 +1046,16 @@ public class StringUtils {
 		return LocalDate.now().getDayOfMonth();
 	}
 
+	public static String getCode(String selectedItem) {
+		int n = selectedItem.lastIndexOf("(");
+		return selectedItem.substring(n+1, selectedItem.length()-1);
+	}
+
+	public static String getName(String selectedItem) {
+		int n = selectedItem.lastIndexOf("(");
+		return selectedItem.substring(0, n-1);
+	}
+
 	public static String getCurrDate() {
 		int year = getCurrentYear();
 		int month = getCurrentMonth();
