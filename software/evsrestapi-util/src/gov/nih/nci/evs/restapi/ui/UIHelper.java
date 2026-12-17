@@ -300,6 +300,25 @@ public class UIHelper {
 		out.println("        });");
 	}
 
+    public static String match(String filename, String pattern, char delim) {
+		Vector u = StringUtils.parseData(pattern, '|');
+		Vector v = Utils.readFile(filename);
+		Vector w = new Vector();
+		for (int i=0; i<v.size(); i++) {
+			String line = (String) v.elementAt(i);
+			Vector u2 = StringUtils.parseData(line, delim);
+			String s2 = (String) u2.elementAt(0);
+			if (StringUtils.isNCItCode(s2)) {
+				boolean match = DelimitedDataExtractor.contains(line, pattern, delim);
+				if (match) {
+					w.add(line);
+				}
+			}
+		}
+		String outputfile = (String) u.elementAt(0) + ".txt";
+		return outputfile;
+	}
+
 	public static void main(String[] args) {
 		//String outputfile = args[0];
 		String ui_design = args[0];
