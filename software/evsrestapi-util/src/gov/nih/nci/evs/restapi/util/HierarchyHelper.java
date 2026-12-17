@@ -60,7 +60,7 @@ public class HierarchyHelper implements Serializable {
     private static boolean BACKWARD = false;
 
     //private HashMap code2NameMap = null;
-    private HashMap code2LabelMap = null;
+    public HashMap code2LabelMap = null;
 
     private Vector _PARENT_CHILDREN = null;
 	private String _ROOTS = null;
@@ -453,28 +453,31 @@ public class HierarchyHelper implements Serializable {
 		return getTransitiveClosure(code, true);
 	}
 
-  	public Vector getTransitiveClosure(String code, boolean traverseDown) {
+	public Vector getTransitiveClosure(String code, boolean traverseDown) {
 		if (!code2LabelMap.containsKey(code)) {
 			return new Vector();
 		}
+		Vector v = null;
 		Vector w = new Vector();
-		w.add(code);
-		Vector v = new Vector();
-		if (traverseDown) {
-		    v = getSubclassCodes(code);
-		} else {
-			v = getSuperclassCodes(code);
-		}
-		if (v == null) return w;
-		for (int i=0; i<v.size(); i++) {
-			String child_code = (String) v.elementAt(i);
-			Vector u = getTransitiveClosure(child_code, traverseDown);
-			if (u != null && u.size() > 0) {
-				w.addAll(u);
+		Stack stack = new Stack();
+		stack.push(code);
+		while (!stack.isEmpty()) {
+			String next_code = (String) stack.pop();
+			w.add(next_code);
+			if (traverseDown) {
+				v = getSubclassCodes(next_code);
+			} else {
+				v = getSuperclassCodes(next_code);
+			}
+			if (v != null) {
+				for (int i=0; i<v.size(); i++) {
+					String t = (String) v.elementAt(i);
+					stack.push(t);
+				}
 			}
 		}
-		w = removeDuplicates(w);
-		return w;
+        w = removeDuplicates(w);
+        return w;
 	}
 
 	public void printTree() {
@@ -1296,6 +1299,7 @@ public class HierarchyHelper implements Serializable {
 		return w;
 	}
 
+///////////////////////////////////////////////////////////////////////////////////
 	public HashMap getAncestorHashMap(String code) {
 		return getAncestorHashMap(get_transitive_closure_v3(code));
 	}
@@ -1312,6 +1316,25 @@ public class HierarchyHelper implements Serializable {
 		}
 		return hmap;
 	}
+///////////////////////////////////////////////////////////////////////////////////
+	public HashMap getPathHashMap(String code) {
+		return getPathHashMap(get_transitive_closure_v3(code));
+	}
+
+	public HashMap getPathHashMap(Vector codes) {
+		HashMap hmap = new HashMap();
+		for (int i=0; i<codes.size(); i++) {
+			String code = (String) codes.elementAt(i);
+			Vector paths = getPaths2Roots(code);
+			if (paths != null && paths.size() > 0) {
+				hmap.put(code, paths);
+			}
+		}
+		return hmap;
+	}
+///////////////////////////////////////////////////////////////////////////////////
+
+
 
     public static void main(String[] args) {
 		Vector v = Utils.readFile("tvs_rel.txt");
