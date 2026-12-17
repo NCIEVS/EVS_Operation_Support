@@ -352,13 +352,7 @@ public class PropertyAnalyzer {
 						HierarchyHelper hh = new HierarchyHelper(Utils.readFile(hierdatafile));
 						String filename = tf_3.getText();
 						Vector v = Utils.readFile(filename);
-						for (int i=0; i<v.size(); i++) {
-							String line = (String) v.elementAt(i);
-							Vector u = StringUtils.parseData(line, '|');
-							String code = (String) u.elementAt(0);
-							String label = hh.getLabel(code);
-							w.add(label + "|" + line);
-						}
+						w = hh.appendLabel(v, '|');
 						w = new SortUtils().quickSort(w);
 						Utils.saveToFile(filename, w);
 						label_6.setText("File generated as " + filename + ".");

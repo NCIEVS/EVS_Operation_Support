@@ -1269,6 +1269,34 @@ public class HierarchyHelper implements Serializable {
 		return eh.getEmbeddedHierarchy(root, nodeSet);
 	}
 
+	public String appendLabel(String line, char delim) {
+		Vector u = StringUtils.parseData(line, delim);
+		StringBuffer buf = new StringBuffer();
+		for (int i=0; i<u.size(); i++) {
+			String t = (String) u.elementAt(i);
+			if (StringUtils.isNCItCode(t)) {
+				buf.append(getLabel(t)).append(delim).append(t).append(delim);
+			} else {
+				buf.append(t).append(delim);
+			}
+		}
+		String s = buf.toString();
+		if (s.endsWith("" + delim)) {
+			s = s.substring(0, s.length()-1);
+		}
+		return s;
+	}
+
+	public Vector appendLabel(Vector lines, char delim) {
+		Vector w = new Vector();
+		for (int i=0; i<lines.size(); i++) {
+			String line = (String) lines.elementAt(i);
+			w.add(appendLabel(line, delim));
+		}
+		return w;
+	}
+
+
     public static void main(String[] args) {
 		Vector v = Utils.readFile("tvs_rel.txt");
 		HierarchyHelper test = new HierarchyHelper(v, 1);
