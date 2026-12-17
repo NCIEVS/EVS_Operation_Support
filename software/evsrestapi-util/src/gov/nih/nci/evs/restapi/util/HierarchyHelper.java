@@ -1317,8 +1317,9 @@ public class HierarchyHelper implements Serializable {
 		return hmap;
 	}
 ///////////////////////////////////////////////////////////////////////////////////
-	public HashMap getPathHashMap(String code) {
-		return getPathHashMap(get_transitive_closure_v3(code));
+
+	public HashMap getPathHashMap(String root) {
+		return getPathHashMap(get_transitive_closure_v3(root));
 	}
 
 	public HashMap getPathHashMap(Vector codes) {
