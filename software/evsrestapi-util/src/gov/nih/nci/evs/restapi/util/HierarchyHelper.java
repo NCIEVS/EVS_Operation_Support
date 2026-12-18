@@ -1270,6 +1270,11 @@ public class HierarchyHelper implements Serializable {
 		return eh.getEmbeddedHierarchy(root, nodeSet);
 	}
 
+    public static Vector getEmbeddedHierarchyData(Vector hierdata, String root, HashSet nodeSet) {
+		EmbeddedHierarchy eh = new EmbeddedHierarchy(hierdata);
+		return eh.getEmbeddedHierarchy(root, nodeSet);
+	}
+
 	public String appendLabel(String line, char delim) {
 		Vector u = StringUtils.parseData(line, delim);
 		StringBuffer buf = new StringBuffer();

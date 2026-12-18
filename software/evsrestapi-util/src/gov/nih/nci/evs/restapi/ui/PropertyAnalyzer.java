@@ -28,8 +28,14 @@ public class PropertyAnalyzer {
 	}
 
     public static HashMap createNCIPTHashMap() {
+		Vector patterns = new Vector();
 		String pattern = "P90|P383$PT|P384$NCI";
-		return createAxiomHashMap(pattern);
+		patterns.add(pattern);
+		pattern = "P90|P383$HD|P384$NCI";
+		patterns.add(pattern);
+		pattern = "P90|P383$AQ|P384$NCI";
+		patterns.add(pattern);
+		return createAxiomHashMap(patterns);
 	}
 
     public static HashMap createAxiomHashMap(String pattern) {
@@ -37,6 +43,18 @@ public class PropertyAnalyzer {
 		String outputfile = UIHelper.match(AXIOM_FILE, pattern, '|');
 		Vector v = Utils.readFile(outputfile);
 		HashMap hmap = Utils.createMultiValuedHashMap(v, '|', 0, 2, false);
+		return hmap;
+	}
+
+    public static HashMap createAxiomHashMap(Vector patterns) {
+		Vector v0 = new Vector();
+        for (int i=0; i<patterns.size(); i++) {
+			String pattern = (String) patterns.elementAt(i);
+			String outputfile = UIHelper.match(AXIOM_FILE, pattern, '|');
+			Vector v = Utils.readFile(outputfile);
+			v0.addAll(v);
+		}
+		HashMap hmap = Utils.createMultiValuedHashMap(v0, '|', 0, 2, false);
 		return hmap;
 	}
 
