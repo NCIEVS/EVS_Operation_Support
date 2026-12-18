@@ -27,6 +27,19 @@ public class PropertyAnalyzer {
 		return selectedItem.substring(0, n-1);
 	}
 
+    public static HashMap createNCIPTHashMap() {
+		String pattern = "P90|P383$PT|P384$NCI";
+		return createAxiomHashMap(pattern);
+	}
+
+    public static HashMap createAxiomHashMap(String pattern) {
+		//String pattern = "P90|P383$PT|P384$NCI";
+		String outputfile = UIHelper.match(AXIOM_FILE, pattern, '|');
+		Vector v = Utils.readFile(outputfile);
+		HashMap hmap = Utils.createMultiValuedHashMap(v, '|', 0, 2, false);
+		return hmap;
+	}
+
     public static void main(String[] args) {
         // Create the main frame
         JFrame frame = new JFrame("PropertyAnalyzer");

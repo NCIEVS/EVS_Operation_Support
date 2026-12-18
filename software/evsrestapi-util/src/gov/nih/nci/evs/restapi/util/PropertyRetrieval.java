@@ -260,7 +260,6 @@ public class PropertyRetrieval {
 		return dataMap;
 	}
 
-
 	public static void main(String[] args) {
 		long ms = System.currentTimeMillis();
 		String owlfile = args[0];
