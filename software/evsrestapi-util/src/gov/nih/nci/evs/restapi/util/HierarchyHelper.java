@@ -83,7 +83,7 @@ public class HierarchyHelper implements Serializable {
 	private int format = 0;
     private boolean show_code = true;
 
-    private String INDENT = "";
+    public String INDENT = "";
 
     private HashSet visitedNodes = null;
 
@@ -490,8 +490,6 @@ public class HierarchyHelper implements Serializable {
 			printTree(root, 0);
 		}
 	}
-
-
 
 	public void printTree(String code, int level) {
 		String indent = INDENT;
@@ -1335,7 +1333,50 @@ public class HierarchyHelper implements Serializable {
 	}
 ///////////////////////////////////////////////////////////////////////////////////
 
+	public static Vector printTree(HierarchyHelper hh, String INDENT) {
+		//visitedNodes = new HashSet();
+		Vector w0 = new Vector();
+		Vector roots = hh.getRoots();
+		//if (roots == null) {
+		hh.findRootAndLeafNodes();
+		//}
+		for (int i=0; i<roots.size(); i++) {
+			String root = (String) roots.elementAt(i);
+			Vector w = printTree(hh, root, 0, INDENT);
+			w0.addAll(w);
+		}
+		return w0;
+	}
 
+	public static Vector printTree(HierarchyHelper hh, String code, int level, String INDENT) {
+		String indent = "";
+		for (int i=0; i<level; i++) {
+			indent = indent + INDENT;
+		}
+		Vector w0 = new Vector();
+		String label = hh.getLabel(code);
+		w0.add(indent + label + " (" + code + ")");
+		Vector child_codes = hh.getSubclassCodes(code);
+		if (child_codes != null && child_codes.size() > 0) {
+			for (int i=0; i<child_codes.size(); i++) {
+				String child_code = (String) child_codes.elementAt(i);
+				Vector w = printTree(hh, child_code, level+1, INDENT);
+				w0.addAll(w);
+			}
+		}
+		return w0;
+	}
+
+    public static Vector createTree(Vector hierData, String root, String header, String INDENT) {
+		HierarchyHelper hh = new HierarchyHelper(hierData);
+		Vector data = hh.get_transitive_closure_v4(root);
+        HierarchyHelper hh2 = new HierarchyHelper(data);
+        Vector w0 = new Vector();
+        w0.add(header);
+        Vector w = printTree(hh2, INDENT);
+        w0.addAll(w);
+		return w0;
+	}
 
     public static void main(String[] args) {
 		Vector v = Utils.readFile("tvs_rel.txt");
