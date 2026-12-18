@@ -1378,6 +1378,16 @@ public class HierarchyHelper implements Serializable {
 		return w0;
 	}
 
+    public static Vector createTree(Vector data, String header, String INDENT) {
+        HierarchyHelper hh2 = new HierarchyHelper(data);
+        Vector w0 = new Vector();
+        w0.add(header);
+        Vector w = printTree(hh2, INDENT);
+        w0.addAll(w);
+		return w0;
+	}
+
+
     public static void main(String[] args) {
 		Vector v = Utils.readFile("tvs_rel.txt");
 		HierarchyHelper test = new HierarchyHelper(v, 1);
