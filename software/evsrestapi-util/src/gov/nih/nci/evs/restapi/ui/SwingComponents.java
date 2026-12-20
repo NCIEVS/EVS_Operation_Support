@@ -743,6 +743,18 @@ public class SwingComponents {
 		return panel;
 	}
 
+	public static void resetComboBox(JComboBox combobox, Vector values) {
+		try {
+			combobox.removeAllItems();
+			DefaultComboBoxModel model = (DefaultComboBoxModel) combobox.getModel();
+			for (int i=0; i<values.size(); i++) {
+				String value = (String) values.elementAt(i);
+				model.addElement(value);
+			}
+		} catch (Exception ex) {
+            ex.printStackTrace();
+		}
+	}
     public static void main(String[] args) {
         JFrame frame = new JFrame("Tree");
         String root = args[0];
