@@ -656,7 +656,7 @@ public class ParserUtils {
 				Vector u2 = StringUtils.parseData(q_n_v, '|');
 				String q_name = (String) u2.elementAt(0);
 				String q_value = (String) u2.elementAt(1);
-				list.add(new PropertyQualifier(q_name, q_value));
+				list.add(new gov.nih.nci.evs.restapi.bean.PropertyQualifier(q_name, q_value));
 			}
 			ComplexProperty cp = new ComplexProperty(name, value, list);
 			complex_properties.add(cp);

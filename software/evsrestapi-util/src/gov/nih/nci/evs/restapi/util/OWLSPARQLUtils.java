@@ -2840,10 +2840,10 @@ public class OWLSPARQLUtils {
 				list = new ArrayList();
 				prop = new ComplexProperty(p_label, z_target, null);
 				prev_axiom_id = axiom_id;
-				PropertyQualifier qual = new PropertyQualifier(y_label, z);
+				gov.nih.nci.evs.restapi.bean.PropertyQualifier qual = new gov.nih.nci.evs.restapi.bean.PropertyQualifier(y_label, z);
 				list.add(qual);
 			} else {
-				PropertyQualifier qual = new PropertyQualifier(y_label, z);
+				gov.nih.nci.evs.restapi.bean.PropertyQualifier qual = new gov.nih.nci.evs.restapi.bean.PropertyQualifier(y_label, z);
 				list.add(qual);
 			}
 			i++;
