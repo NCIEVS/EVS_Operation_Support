@@ -755,6 +755,29 @@ public class SwingComponents {
             ex.printStackTrace();
 		}
 	}
+
+    static String EOL = "\n";
+
+    static void writeToTextPane(JTextPane pane,  String text) {
+		boolean bold= false;
+		boolean italic = false;
+		Color color = Color.BLUE;
+		writeToTextPane(pane, bold, italic, color, text);
+	}
+
+    static void writeToTextPane(JTextPane pane, boolean bold, boolean italic, Color color, String text) {
+		StyledDocument doc = pane.getStyledDocument();
+		SimpleAttributeSet sas = new SimpleAttributeSet();
+        StyleConstants.setItalic(sas, italic);
+        StyleConstants.setForeground(sas, color);
+        StyleConstants.setBold(sas, bold);
+		try {
+			doc.insertString(doc.getLength(), text, sas);
+		} catch (Exception ex) {
+			ex.printStackTrace();
+		}
+	}
+
     public static void main(String[] args) {
         JFrame frame = new JFrame("Tree");
         String root = args[0];

@@ -33,7 +33,6 @@ public class PropertyQualifier {
 		property2QualifierMap = new HashMap();
 		for (int i=0; i<QUALIFIER_DATA.length; i++) {
 			String line = QUALIFIER_DATA[i];
-			System.out.println(line);
 			Vector u = StringUtils.parseData(line, '\t');
 			String prop = (String) u.elementAt(0);
 			String prop_code = (String) u.elementAt(1);
