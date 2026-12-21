@@ -51,12 +51,17 @@ public class PropertyQualifier {
 		}
 		int num_properties = property2QualifierMap.keySet().size();
 		PROPERTY_LIST = new String[num_properties];
+		Vector keys = new Vector();
 		Iterator it = property2QualifierMap.keySet().iterator();
 		int i = 0;
 		while (it.hasNext()) {
 			String key = (String) it.next();
-			PROPERTY_LIST[i] = key;
-			i++;
+			keys.add(key);
+		}
+		keys = new SortUtils().quickSort(keys);
+        for (int k=0; k<keys.size(); k++) {
+			String key = (String) keys.elementAt(k);
+			PROPERTY_LIST[k] = key;
 		}
 	}
 
@@ -75,6 +80,7 @@ public class PropertyQualifier {
 
 	public static Vector get_QUALIFIERs(String propDisplayName) {
 		Vector v = (Vector) property2QualifierMap.get(propDisplayName);
+		v = new SortUtils().quickSort(v);
 		return v;
 	}
 

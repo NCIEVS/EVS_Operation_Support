@@ -240,7 +240,8 @@ public class ExactMatch {
 
 	public void run(String datafile, int colNum) {
 		long ms = System.currentTimeMillis();
-		String outputfile = "results_" + datafile;
+		int n = datafile.lastIndexOf(".");
+		String outputfile = datafile.substring(0, n) + "_results.txt";
 		run(datafile, outputfile, colNum);
 		System.out.println("Total run time (ms): " + (System.currentTimeMillis() - ms));
 	}

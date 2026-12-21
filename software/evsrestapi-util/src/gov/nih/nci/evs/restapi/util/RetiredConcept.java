@@ -23,13 +23,10 @@ public class RetiredConcept {
 
 	public void initialize() {
 		long ms = System.currentTimeMillis();
-		//System.out.println(owlfile);
 		owlscanner = new OWLScanner(owlfile);
-
 		Vector parent_child_vec = owlscanner.extractHierarchicalRelationships(owlscanner.get_owl_vec());
-		Utils.saveToFile("hier.txt", parent_child_vec);
-		hh = new HierarchyHelper(parent_child_vec);
 
+		hh = new HierarchyHelper(parent_child_vec);
 		retired_concept_set = createRetiredConceptSet();
 		Utils.dumpHashSet("retired_concept_set (owlscanner)", retired_concept_set);
 
