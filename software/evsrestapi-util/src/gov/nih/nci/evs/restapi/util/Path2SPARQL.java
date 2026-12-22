@@ -66,7 +66,7 @@ public class Path2SPARQL {
 		StringBuffer buf = new StringBuffer();
 		buf.append(prefixes);
 		buf.append("SELECT distinct ?p_label ?p_code").append("\n");
-		buf.append("from <http://ncicb.nci.nih.gov/xml/owl/EVS/Thesaurus_26.08e.owl>").append("\n");
+		buf.append("from <" + named_graph + ">").append("\n");
 		buf.append("where {").append("\n");
 		buf.append("   ?p a owl:AnnotationProperty .").append("\n");
 		buf.append("   ?p :NHC0 ?p_code .").append("\n");
