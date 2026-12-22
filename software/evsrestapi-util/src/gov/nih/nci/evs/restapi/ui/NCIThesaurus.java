@@ -63,12 +63,13 @@ public class NCIThesaurus {
         JLabel label2 = new JLabel("Selected Concept");
         JTextField tf1 = new JTextField();
         tf1.setPreferredSize(new Dimension(600, 30));
-        JButton Btn1 = new JButton("View");
+        JButton Btn1 = new JButton("Concept Details");
         Btn1.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
 				String s = e.getActionCommand();
 				label5.setText("");
-				if (s.equals("View")) {
+				if (s.equals("Concept Details")) {
+					label5.setText("");
 					String terminology = "ncit";
 					String displayName = tf1.getText();
 					if (displayName.length() == 0) {
@@ -78,8 +79,8 @@ public class NCIThesaurus {
 						String code = displayName.substring(n+1, displayName.length()-1);
 						try {
 							generate(terminology, code);
-                            File f = new File(System.getProperty("user.dir"));
-                            String htmlfile = f.getAbsolutePath() + File.separator + code + "_cd.html";
+                            //File f = new File(System.getProperty("user.dir"));
+                            String htmlfile = code + "_cd.html";
  							BrowserLauncher.launch(htmlfile);
 							label5.setText(htmlfile + " generated.");
 						} catch (Exception ex) {
