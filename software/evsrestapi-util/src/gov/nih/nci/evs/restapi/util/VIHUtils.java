@@ -352,14 +352,36 @@ public class VIHUtils {
 		return u;
 	}
 
-	public static void main(String[] args) {
+	public static void run(String code) {
 		long ms = System.currentTimeMillis();
 		Vector parent_child_vec = Utils.readFile(ConfigurationController.hierfile);
 		VIHUtils vihUtils = new VIHUtils(parent_child_vec);
-        String code = args[0];//"C12365";
-        TreeItem ti = vihUtils.buildViewInHierarchyTree(code);
-        TreeItem.printTree(ti, 0, false);
-        System.out.println("\n");
-        TreeItem.printTree(ti, 0, true);
+        PrintWriter pw = null;
+        try {
+			TreeItem ti = vihUtils.buildViewInHierarchyTree(code);
+			pw = new PrintWriter(code + "_vih_tree.txt", "UTF-8");
+			TreeItem.printTree(pw, ti, 0, false);
+
+	    } catch (Exception ex) {
+			ex.printStackTrace();
+		} finally {
+			try {
+				if (pw != null) {
+					pw.close();
+				}
+			} catch (Exception ex) {
+				ex.printStackTrace();
+			}
+		}
+	}
+
+	public static void main(String[] args) {
+		long ms0 = System.currentTimeMillis();
+		String code = args[0];
+		run(code);
+		long ms = System.currentTimeMillis();
+		long ms1 = ms - ms0;
+		System.out.println("Total runtime (milli-second): " + ms1);
 	}
 }
+
