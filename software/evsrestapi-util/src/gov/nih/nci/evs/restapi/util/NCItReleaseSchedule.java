@@ -16,10 +16,13 @@ public class NCItReleaseSchedule {
 	public static String STAGE_TIER = "STAGE";
 	public static String PROD_TIER = "PROD";
 
-	public static String DEV_SVR = "d2175";
-	public static String QA_SVR = "q294";
-	public static String STAGE_SVR = "s308";
-	public static String PROD_SVR = "p335";
+	public static String DEV_SVR = "d3822";
+	public static String QA_SVR = "q681";
+	public static String STAGE_SVR = "s686";
+	public static String PROD_SVR = "p691";
+
+	public static String DEV_SVR_PREFIX = "ncias";
+	public static String SVR_PREFIX = "ncidb";
 
 	static String[] SERVERS = new String[] {DEV_SVR, QA_SVR, STAGE_SVR, PROD_SVR};
 
@@ -224,12 +227,21 @@ public class NCItReleaseSchedule {
 	}
 
     public static String generateServiceUrl(String svr, boolean monthly) {
-		String svr_id = NCIT2;
-		if (monthly) {
-			svr_id = CTRP;
+		String svr_prefix = SVR_PREFIX;
+		if (svr.compareTo(DEV_SVR) == 0) {
+			svr_prefix = DEV_SVR_PREFIX;
 		}
-		return "http://ncias-" + svr + "-c.nci.nih.gov:" + PORT + "/" + svr_id + "/query";
+        return generateServiceUrl(svr_prefix, svr, monthly);
 	}
+
+    public static String generateServiceUrl(String svr_prefix, String svr, boolean monthly) {
+		String svr_id = CTRP;
+		if (monthly) {
+			svr_id = NCIT2;
+		}
+		return "http://" + svr_prefix + "-" + svr + "-c.nci.nih.gov:" + PORT + "/" + svr_id + "/query";
+	}
+
 
 	public static Vector run(int year, String tier, boolean monthlyOnly) {
 		String svr = (String) tier2SvrMap.get(tier);
